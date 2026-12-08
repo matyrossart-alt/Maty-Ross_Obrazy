@@ -202,6 +202,7 @@ header.t b,.lng{background:rgba(251,248,243,.82);padding:4px 12px;border-radius:
 #nw{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:14px;background:#fffdf8;border:1px solid #d4b06a;box-shadow:0 14px 40px -12px rgba(60,40,20,.35);padding:10px 12px 10px 10px;max-width:min(560px,94vw);font-family:Jost,sans-serif}#nw[hidden]{display:none}@media(min-width:701px){#nw{left:24px;transform:none}}@media(max-width:700px){#nw{bottom:auto;top:58px}}#nw img{width:52px;height:52px;object-fit:cover}#nw small{display:block;font:600 11px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a6a2a}#nw b{display:block;font:500 20px/1.15 'Cormorant Garamond',serif}#nw div{flex:1;min-width:0}#nwgo{padding:9px 14px;background:#137a80;color:#fff;font:500 14px Jost,sans-serif;white-space:nowrap}#nwx{font-size:22px;color:#8a8174;padding:0 4px}
 .ctl .nb.hm{display:inline-flex;align-items:center;justify-content:center}header.t b{cursor:pointer}
 .hm2{display:none}@media(max-width:700px){.ctl .nb.hm{display:none}.hm2{display:inline-flex;order:3;margin-left:6px;width:40px;height:40px;align-items:center;justify-content:center;border:1.5px solid var(--tyr);color:var(--tyr);border-radius:2px}.lng{order:2}header.t b{order:1}}
+.ver{display:block;margin-top:14px;font:500 11px Jost,sans-serif;color:#b3aa9b;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -343,6 +344,7 @@ const fmtN=v=>{const d=String(v||'').replace(/[^0-9]/g,'');return d?Number(d).to
 const priceH=p=>{const v=ST[p.n];if(v==='prodano'||v==='nedostupne')return t('pr_'+v);const c=CE[p.n]||{};const k=fmtN(c.k),e=fmtN(c.e);const eAuto=!e&&c.k?fmtN(eur(c.k)):'',E=e||eAuto;const parts=LG==='en'?[E?'€'+E:'']:[k&&k+' Kč',E&&E+' €'];const pp=parts.filter(Boolean);return pp.length?pp.map((x,i)=>`<span class="pc${i?' p2':''}">${esc(x)}</span>`).join(''):(v==='kopie'?t('pr_kopie'):t('onReq'))};
 const admH0=p=>OWN?`<label class="adm"><span>Stav obrazu</span><select data-st="${p.n}">${Object.keys(STL).map(k=>`<option value="${k}"${(ST[p.n]||'')===k?' selected':''}>${STL[k]}</option>`).join('')}</select></label>`:'';
 let book=$('#book');
+const VER='8. 12. 17:49';
 const ch_odd=()=>Math.ceil(N/6)%2===1;
 function buildHTML(){
 let h=`<div class="page cover front" data-density="hard"><div class="in"><img class="por" src="obrazy/uvod.jpg" alt="${esc(t('por'))}" draggable="false"></div></div>`;
@@ -357,7 +359,7 @@ h+=`<div class="page ${side}"><div class="in toc"><h3${j?' class="cont"':''}>${t
 window.__tocN=ch.length}
 const askSide=ch_odd()?'r':'l';h+=`<div class="page ${askSide}"><div class="in ttl"><h2>${t('ask')}</h2><div class="orn"></div><p>${t('contact')}</p><p>${t('everyCert')}</p><button class="home" data-go="0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>${t('home')}</button></div><div class="pn">${TS+window.__tocN}</div></div>`;
 if(!ch_odd())h+=`<div class="page r"><div class="in endp"><img src="obrazy/logo.png" alt="" draggable="false"></div></div>`;
-h+=`<div class="page cover back" data-density="hard"><div class="in"><div class="fr"></div><p>Maty Ross</p><small>${t('orig')}</small><button class="home" data-go="0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>${t('home')}</button>${!window.claude&&!OWN?`<button class="lgn" data-login>${LG==='en'?'Admin':'Správa'}</button>`:''}</div></div>`;
+h+=`<div class="page cover back" data-density="hard"><div class="in"><div class="fr"></div><p>Maty Ross</p><small>${t('orig')}</small><button class="home" data-go="0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>${t('home')}</button><span class="ver">verze ${VER}</span>${!window.claude&&!OWN?`<button class="lgn" data-login>${LG==='en'?'Admin':'Správa'}</button>`:''}</div></div>`;
 book.innerHTML=h}
 const cntT=i=>{if(i===0)return t('cover');const last=pf?pf.getPageCount()-1:0;if(i>=last)return t('back');return `${t('page')} ${i}${i+1<last&&!portrait?'–'+(i+1):''}`};
 let pf=null,portrait=false;
@@ -384,15 +386,22 @@ addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clie
     if(Math.abs(dx)>35){const r=book.getBoundingClientRect(),tx=d.fwd?r.left-r.width*.15:r.right+r.width*.15,ty=d.oy,x0=lx,y0=ly;let k=0;const n=6;
       const step=()=>{k++;const q=k/n;try{pf.userMove(MP(x0+(tx-x0)*q,y0+(ty-y0)*q),true)}catch(err){}if(k<n)requestAnimationFrame(step);else{try{pf.userStop(MP(tx,ty))}catch(err){}}};requestAnimationFrame(step)}
     else{try{pf.userStop(MP(lx,ly))}catch(err){}}return}
-  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2&&pf){eatClick=true;window.__eat=true;setTimeout(()=>{eatClick=false;window.__eat=false},350);dx<0?pf.flipNext():pf.flipPrev()}});
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2&&pf){eatClick=true;window.__eat=true;setTimeout(()=>{eatClick=false;window.__eat=false},350);dx<0?pf.flipNext():goBack()}});
 desk.addEventListener('click',e=>{if(eatClick){e.preventDefault();e.stopPropagation();eatClick=false;return}
   if(!pf||e.target.closest('button,a,img,[data-zoom],select,label,.adm'))return;
   const r=book.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
-  e.clientX>r.left+r.width/2?pf.flipNext():pf.flipPrev()},true);}
+  e.clientX>r.left+r.width/2?pf.flipNext():goBack()},true);}
 pf.on('changeOrientation',e=>{portrait=e.data==='portrait';pos(pf.getCurrentPageIndex())});
 portrait=pf.getOrientation&&pf.getOrientation()==='portrait';$('#cnt').textContent=cntT(0);pos(pf.getCurrentPageIndex())}
 function pos(i){if(!pf)return;const last=pf.getPageCount()-1;const land=pf.getOrientation&&pf.getOrientation()==='landscape';const pw=pf.getRender().getRect().pageWidth;document.body.classList.toggle('closed',!!land&&(i===0||i>=last));if(land)document.documentElement.style.setProperty('--side',Math.max(80,(innerWidth-pw)/2-30)+'px');book.style.transform=!land?'':i===0?`translateX(${-pw/2}px)`:i>=last?`translateX(${pw/2}px)`:'translateX(0)'}
 var PR=760/560;
+// Zpět jako v knize: na mobilu (jedna stránka) knihovna ukazuje návrat jen jako plochý list, proto stránku „přetočíme“ stejně jako prstem
+function goBack(){if(!pf)return;const cur=pf.getCurrentPageIndex();if(cur<=0)return;const st=pf.getState();if(st==='flipping'||st==='user_fold')return;
+if(!portrait||cur<=1){pf.flipPrev();return}
+const ui=pf.getUI(),M=(x,y)=>ui.getMousePos(x,y),r=book.getBoundingClientRect(),x0=r.left+3,y0=r.bottom-10,x1=r.right+r.width*.25,y1=r.top+r.height*.55;
+try{pf.startUserTouch(M(x0,y0))}catch(e){pf.flipPrev();return}
+let t0=null;const D=720;const step=ts=>{if(t0===null)t0=ts;const q=Math.min(1,(ts-t0)/D),k=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+try{pf.userMove(M(x0+(x1-x0)*k,y0+(y1-y0)*k),true)}catch(e){}if(q<1)requestAnimationFrame(step);else{try{pf.userStop(M(x1,y1))}catch(e){}}};requestAnimationFrame(step)}
 function fit(){const wide=innerWidth>700;const hd=$('header.t').offsetHeight,ct=wide?0:($('.ctl').offsetHeight||94);const vh=innerHeight-hd-ct-30;
 if(!wide&&!pf){const pw=innerWidth*.94;PR=Math.max(760/560,Math.min(vh/pw,1/0.58))}const ratio=PR;const pageW=Math.min(wide?(innerWidth*.96)/2:innerWidth*.94,vh/ratio);const W=Math.floor(wide?pageW*2:pageW);book.style.width=W+'px';book.style.maxWidth='100%';$('.desk').style.maxWidth=(W+24)+'px'}
 buildHTML();fit();init();
@@ -426,7 +435,8 @@ $('#lgx').addEventListener('click',()=>lgd.close());
 $('#lgf').addEventListener('submit',async e=>{e.preventDefault();const p=$('#lgp').value.trim();if(!p)return;const er=$('#lge');er.hidden=true;$('#lgok').disabled=true;
 try{const r=await fetch('api/login',{method:'POST',headers:{authorization:'Bearer '+p}});if(r.ok){AK=p;try{localStorage.setItem('mr-admin',p)}catch(x){}OWN=true;document.body.classList.add('own');lgd.close();rebuild(-1);if(pf){const l=pf.getPageCount()-1;pf.turnToPage(l);$('#cnt').textContent=cntT(l);pos(l)}}else{er.textContent=r.status===401?'Heslo nesedí.':'Správa zatím není zapnutá (chybí heslo nebo úložiště v Cloudflare).';er.hidden=false}}catch(x){er.textContent='Bez připojení k internetu se nelze přihlásit.';er.hidden=false}$('#lgok').disabled=false});
 if(!window.claude){$('#lgo').hidden=false;$('#lgo').addEventListener('click',()=>{try{localStorage.removeItem('mr-admin')}catch(x){}location.reload()})}
-if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!window.claude){let rl=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=true;location.reload()})}
+if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(rg=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)rg.update().catch(()=>{})})}).catch(()=>{}));
 setTimeout(()=>{let seen=0;try{seen=+localStorage.getItem('mr-seen')||0}catch(e){}const vis=ALL.filter(p=>ST[p.n]!=='skryto');const mx=Math.max(0,...vis.map(p=>p.n));try{localStorage.setItem('mr-seen',String(Math.max(mx,seen)))}catch(e){}
 if(!seen||mx<=seen)return;const nw=vis.filter(p=>p.n>seen).sort((a,b)=>b.n-a.n);const p0=nw[0];
 $('#nwi').src=p0.s;$('#nwh').textContent=t(nw.length>1?'newMany':'newOne');$('#nwt').textContent=nw.map(TT).join(', ');$('#nwgo').textContent=t('see');$('#nw').hidden=false;
@@ -436,8 +446,8 @@ const goHome=()=>{if(pf&&pf.getCurrentPageIndex()>0)pf.flip(0)};$('#home').addEv
 // systémové „zpět“ (gesto / tlačítko v telefonu) listuje knihou zpět místo zavření aplikace
 try{history.replaceState({mr:0},'');history.pushState({mr:1},'')}catch(e){}
 addEventListener('popstate',()=>{if(document.querySelector('dialog[open]')){document.querySelectorAll('dialog[open]').forEach(d=>d.close());history.pushState({mr:1},'');return}
-if(pf&&pf.getCurrentPageIndex()>0){pf.flipPrev();history.pushState({mr:1},'')}else history.back()});$('#prev').addEventListener('click',()=>pf&&pf.flipPrev());$('#next').addEventListener('click',()=>pf&&pf.flipNext());$('#toc').addEventListener('click',()=>pf&&pf.flip(TS));
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!pf)return;if(e.key=='ArrowRight')pf.flipNext();if(e.key=='ArrowLeft')pf.flipPrev()});
+if(pf&&pf.getCurrentPageIndex()>0){goBack();history.pushState({mr:1},'')}else history.back()});$('#prev').addEventListener('click',goBack);$('#next').addEventListener('click',()=>pf&&pf.flipNext());$('#toc').addEventListener('click',()=>pf&&pf.flip(TS));
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!pf)return;if(e.key=='ArrowRight')pf.flipNext();if(e.key=='ArrowLeft')goBack()});
 const tryD=$('#try'),tryF=$('#tryF');
 function openTry(i){$('#tryT').textContent=t('try')+': '+TT(P[i]);const hsh='obraz-'+(P[i].n-1)+'&lang='+LG;const u='vyzkouset.html#'+hsh;if(!tryF.getAttribute('src')||tryF.dataset.lg!==LG){tryF.dataset.lg=LG;tryF.setAttribute('src',u)}else tryF.contentWindow.location.hash=hsh;try{tryD.showModal()}catch(e){tryD.setAttribute('open','')}}
 $('#tryX').addEventListener('click',()=>tryD.close());
