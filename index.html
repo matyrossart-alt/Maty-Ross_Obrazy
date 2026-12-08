@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maty Ross, kniha obrazů</title>
+<meta name="claude:search" content="Web malířky Maty Ross jako velká kniha, ve které se listuje se skutečným otáčením stránek. Každý obraz má svou dvoustranu s popisem, tlačítkem pro vyzkoušení obrazu na fotce vlastního pokoje a certifikátem pravosti ke stažení jako PDF. Plátěná obálka se zlatou ražbou.">
+<link href="fonts/fonts.css" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f6f1ea"><link rel="icon" href="favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE: luxusní monografie, kterou držíte v rukou
+   IDEA: návštěvník listuje velkou knihou obrazů Maty Ross
+   PICTURE: otevřená kniha na stole, plátěná obálka se zlatou ražbou, stránky se skutečně otáčejí
+   COLOUR and TYPE: tmavě zelené plátno #1f4d4a, zlatá ražba, krémový papír, inkoust; Cormorant Garamond + Jost
+   LAYOUT: kniha uprostřed, pod ní ovládání listování, okno pro vyzkoušení doma a certifikát */
+.stf__parent {   position: relative;   display: block;   box-sizing: border-box;   transform: translateZ(0);    -ms-touch-action: pan-y;   touch-action: pan-y; }  .sft__wrapper {   position: relative;   width: 100%;   box-sizing: border-box; }  .stf__parent canvas {   position: absolute;   width: 100%;   height: 100%;   left: 0;   top: 0; }  .stf__block {   position: absolute;   width: 100%;   height: 100%;   box-sizing: border-box;   perspective: 2000px; }  .stf__item {   display: none;   position: absolute;   transform-style: preserve-3d; }  .stf__outerShadow {   position: absolute;   left: 0;   top: 0; }  .stf__innerShadow {   position: absolute;   left: 0;   top: 0; }  .stf__hardShadow {   position: absolute;   left: 0;   top: 0; }  .stf__hardInnerShadow {   position: absolute;   left: 0;   top: 0; }
+:root{color-scheme:light;--ink:#1d1b18;--mut:#4a453e;--paper:#fbf7ef;--cloth:#1f4d4a;--gold:#c9a45c;--line:#e2d9ca}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{font:17px/1.6 Jost,system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 40%,#efe8dd,#d9cfc1 80%);overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+header.t{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px max(4vw,16px) 0;max-width:1320px;margin:0 auto}
+header.t b{font:600 24px "Cormorant Garamond",serif;letter-spacing:.06em}
+header.t span{font-size:16px;color:var(--mut)}
+.desk{touch-action:pan-y;max-width:1240px;margin:0 auto;padding:16px 12px 8px}
+#book{margin:0 auto;filter:drop-shadow(0 30px 40px rgba(50,35,20,.35))}
+.page{background:var(--paper);color:var(--ink);overflow:hidden}
+.page .in{position:absolute;inset:0;padding:8% 9%;display:flex;flex-direction:column}
+.page.l .in{background:linear-gradient(90deg,var(--paper) 88%,#ece4d6)}
+.page.r .in{background:linear-gradient(90deg,#ece4d6,var(--paper) 12%)}
+.pn{position:absolute;bottom:4%;font-size:14px;color:#8a8174}.page.l .pn{left:9%}.page.r .pn{right:9%}
+.cover{background:var(--cloth) !important}
+.cover .in{background:radial-gradient(ellipse at 40% 30%,rgba(255,255,255,.08),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),var(--cloth);color:var(--gold);justify-content:center;align-items:center;text-align:center}
+.cover .fr{position:absolute;inset:6%;border:1.5px solid rgba(201,164,92,.75)}.cover .fr2{position:absolute;inset:7.4%;border:.8px solid rgba(201,164,92,.5)}
+.cover h1{font:600 clamp(28px,5vw,64px)/1 "Cormorant Garamond",serif;letter-spacing:.12em;margin:0;background:linear-gradient(180deg,#f0d796,#b98d3e 60%,#e7c77d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover p{font:italic 500 clamp(17px,2vw,26px) "Cormorant Garamond",serif;margin:14px 0 0;color:#d8bd80}
+.cover .hint{position:absolute;bottom:10%;left:0;right:0;font:500 15px Jost,sans-serif;color:#d8bd80}
+.ttl{justify-content:center;text-align:center}
+.ttl h2{font:500 clamp(30px,4vw,54px)/1.05 "Cormorant Garamond",serif;margin:0}.ttl p{color:var(--mut);margin:14px 0 0}
+.ttl .orn{width:80px;height:1px;background:var(--gold);margin:22px auto}
+.toc h3{font:600 clamp(24px,2.6vw,34px) "Cormorant Garamond",serif;margin:0 0 4%}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc button{display:flex;width:100%;gap:8px;align-items:baseline;padding:4px 0;text-align:left;font:500 clamp(15px,1.5vw,19px) "Cormorant Garamond",serif}
+.toc button::after{content:"";flex:1;order:1;border-bottom:1px dotted #b8ad9c}.toc button span{order:2;font:400 14px Jost,sans-serif;color:var(--mut)}
+.toc button:hover{color:var(--cloth)}
+.toc{container-type:size}.toc h3{font-size:clamp(20px,6.5cqh,34px);margin:0 0 3cqh}
+.toc ol{gap:0}.toc button{align-items:center;padding:.9cqh 0;font-size:clamp(13px,3.4cqh,19px);line-height:1.15;gap:.6em}
+.toc .th{flex:none;width:6.4cqh;height:4.8cqh;display:block}.toc .th img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(40,30,20,.35))}
+.toc em{font-style:normal}.toc button::after{order:1}.toc em{order:0}.toc .th{order:-1}
+.txt .mini{display:block;max-width:34%;max-height:20%;width:auto;height:auto;margin-bottom:6%;box-shadow:0 8px 14px -8px rgba(40,30,20,.55);cursor:zoom-in;align-self:flex-start}
+.cover{background:#f3ece0 !important}
+.cover .in{background:#f3ece0 !important;padding:0}
+.front .por{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%;display:block}
+.back .in{color:var(--ink)}.back .fr{border-color:rgba(201,164,92,.8)}
+.back p{font:600 clamp(24px,3vw,40px) "Cormorant Garamond",serif !important;letter-spacing:.08em;color:var(--ink) !important}
+.back small{font-size:16px;color:var(--mut);margin-top:8px}
+.txt{justify-content:center}
+.txt .k{font-size:15px;font-weight:500;color:#8a6a35;letter-spacing:.04em}
+.txt h2{font:500 clamp(30px,3.6vw,52px)/1.04 "Cormorant Garamond",serif;margin:8px 0 14px}
+.txt .m{font-size:16px;color:var(--mut)}
+.txt p{font-size:clamp(15px,1.4vw,17px);color:#3a362f;margin:16px 0 0;max-width:34ch}
+.txt .acts{display:grid;gap:10px;margin-top:8%;max-width:300px}
+.b1,.b2{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;font-size:16px;font-weight:500;border:1px solid var(--ink)}
+.b1{background:var(--cloth);border-color:var(--cloth);color:#fff}.b1:hover{background:#163a38}.b2:hover{background:var(--ink);color:#fff}
+.pic{justify-content:center;align-items:center}
+.pic img{display:block;max-width:100%;max-height:78%;width:auto;height:auto;box-shadow:0 14px 24px -14px rgba(40,30,20,.55);cursor:zoom-in}
+.pic .c{margin-top:4%;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;line-height:1}
+.pic .cn{display:flex;align-items:center;gap:10px;font:500 10px/1 Jost,sans-serif;letter-spacing:.32em;color:#b08a3e;text-transform:uppercase}
+.pic .cn::before,.pic .cn::after{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,#d4b06a,transparent)}
+.pic .ct{font:400 clamp(28px,3.1vw,40px)/1.15 "Great Vibes",cursive;color:#2b2622;padding:2px 6px 0;background:linear-gradient(transparent 72%,color-mix(in srgb,var(--b1) 30%,transparent) 72%,color-mix(in srgb,var(--b1) 30%,transparent) 88%,transparent 88%)}
+.pic .cd{font:italic 500 14px "Cormorant Garamond",serif;color:var(--mut);letter-spacing:.04em}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px 26px}
+.ctl .nb{width:54px;height:54px;border:1px solid var(--ink);font-size:20px;background:rgba(251,247,239,.6)}
+.ctl .nb:hover{background:var(--ink);color:#fff}
+.ctl .cnt{min-width:150px;text-align:center;font-size:16px;font-weight:500}
+.ctl .tb{min-height:54px;padding:0 18px;border:1px solid var(--ink);font-size:16px;font-weight:500;background:rgba(251,247,239,.6)}
+dialog{border:0;padding:0}
+#try{width:min(1200px,96vw);height:min(860px,94vh);max-width:none;max-height:none;background:#fbf7ef;box-shadow:0 40px 90px -30px rgba(0,0,0,.5)}
+#try::backdrop,#cert::backdrop,#zoom::backdrop{background:rgba(40,34,26,.55)}
+#try .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+#try .bar b{font:italic 500 24px "Cormorant Garamond",serif}
+#try iframe{border:0;width:100%;height:calc(100% - 71px);display:block}
+.x{min-height:46px;padding:0 18px;border:1px solid var(--ink);font-size:16px;font-weight:500}
+#zoom{width:100vw;height:100vh;max-width:none;max-height:none;background:#fbf7ef}
+#zw{position:absolute;inset:0 0 80px;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}#zw.z{cursor:zoom-out}
+#zi{max-width:90vw;max-height:calc(100vh - 120px);transition:transform .5s ease}
+#zoom .bar{position:absolute;left:0;right:0;bottom:0;height:80px;display:flex;justify-content:space-between;align-items:center;padding:0 max(4vw,16px);border-top:1px solid var(--line)}
+#zoom .bar b{font:italic 500 26px "Cormorant Garamond",serif}
+#cert{max-width:min(760px,96vw);width:auto;max-height:96vh;background:#fffdf8;overflow:auto}
+#cc{display:block;height:calc(96vh - 110px);max-height:1100px;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
+.dl{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 22px;border-top:1px solid var(--line)}
+.dl p{margin:0;font-size:16px;color:var(--mut);max-width:52ch}.dl .b{display:flex;gap:10px}
+.dl button{min-height:46px;padding:0 20px;border:1px solid var(--ink);font-size:16px;font-weight:500}.dl button.pri{background:var(--ink);color:#fff}
+@media(max-width:700px){header.t span{display:none}.txt .acts{margin-top:6%}.ctl .cnt{min-width:96px}.ctl{gap:10px}.ctl .tb{padding:0 14px}.desk{padding:10px 8px 4px}header.t{padding-top:12px}}
+/* Tlačítka: tyrkys + zlato */
+#book{transition:transform .8s cubic-bezier(.4,.1,.2,1);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.pic{container-type:size}.pic .zb{position:relative;display:block;line-height:0;cursor:zoom-in}
+.pic .zb img{max-width:100cqw;max-height:90cqh;width:auto;height:auto}
+.page .in.pic{padding:5% 5.5% 7%}
+.pic .c{margin-top:2.5%}.pic .ct{font-size:30px}
+.pic .lupa{position:absolute;right:10px;bottom:10px;width:42px;height:42px;display:grid;place-items:center;background:rgba(19,122,128,.92);color:#fff;border-radius:50%;box-shadow:0 4px 10px rgba(0,0,0,.25);transition:transform .2s}
+.pic .zb:hover .lupa{transform:scale(1.1)}
+:root{--tyr:#137a80;--tyrD:#0e6267;--zl:#d4b06a;--zlD:#c29a4c}
+.b1{background:var(--tyr);border:1px solid var(--tyr);color:#fff}.b1:hover{background:var(--tyrD);border-color:var(--tyrD)}
+.b2{background:var(--zl);border:1px solid var(--zlD);color:#1d1b18}.b2:hover{background:var(--zlD);color:#1d1b18}
+.ctl .nb{border:1.5px solid var(--tyr);color:var(--tyr);background:rgba(251,247,239,.75)}.ctl .nb:hover{background:var(--tyr);color:#fff}
+.ctl .tb{border:1px solid var(--zlD);background:var(--zl);color:#1d1b18}.ctl .tb:hover{background:var(--zlD)}
+.x{border:1.5px solid var(--tyr);color:var(--tyr)}.x:hover{background:var(--tyr);color:#fff}
+.dl button{border:1.5px solid var(--tyr);color:var(--tyr)}.dl button.pri{background:var(--zl);border-color:var(--zlD);color:#1d1b18}
+.toc button:hover{color:var(--tyr)}
+/* Obsah přes dvě strany, čitelný */
+.toc{container-type:size;justify-content:flex-start}
+.toc h3{font:600 clamp(26px,7cqh,44px)/1 "Cormorant Garamond",serif;margin:0;color:var(--ink)}
+.toc h3.cont{visibility:hidden}
+.toc .tsub{margin:1.2cqh 0 3.5cqh;font:400 clamp(13px,2.6cqh,17px) Jost,sans-serif;color:#137a80}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.toc li{border-top:1px solid #e6dccb}.toc li:last-child{border-bottom:1px solid #e6dccb}
+.toc button{display:flex;align-items:center;gap:clamp(10px,3cqw,18px);width:100%;padding:1.6cqh 0;text-align:left;font:inherit;line-height:1.15}
+.toc button::after{display:none}
+.toc .th{flex:none;width:12cqh;height:9cqh;display:flex;align-items:center;justify-content:center}
+.toc .th img{max-width:100%;max-height:100%;width:auto;height:auto;display:block;box-shadow:0 3px 8px -3px rgba(40,30,20,.45)}
+.toc .tt{flex:1;display:flex;flex-direction:column;min-width:0}
+.toc .tt small{font:500 clamp(11px,2.1cqh,14px) Jost,sans-serif;color:#a07c35;letter-spacing:.08em}
+.toc .tt b{font:600 clamp(17px,4.2cqh,27px)/1.1 "Cormorant Garamond",serif;color:var(--ink)}
+.toc .pg{font:500 clamp(13px,2.6cqh,17px) Jost,sans-serif;color:#4a453e}
+.toc button:hover .tt b{color:#137a80}.toc button:hover .th img{transform:scale(1.04)}.toc .th img{transition:transform .25s}
+/* Strana s popisem */
+.txt{container-type:size;justify-content:center}
+.txt .hd{display:flex;gap:clamp(14px,4cqw,24px);align-items:flex-end;margin-bottom:4cqh}
+.txt .mini{flex:none;width:30cqw;height:22cqh;display:flex;align-items:flex-end;justify-content:flex-start;cursor:zoom-in;padding:0;max-width:none;max-height:none;box-shadow:none;margin:0}
+.txt .mini img{max-width:100%;max-height:100%;width:auto;height:auto;display:block;box-shadow:0 8px 16px -8px rgba(40,30,20,.55);border:5px solid #fff}
+.txt .k{font:500 clamp(12px,2.2cqh,15px) Jost,sans-serif;color:#137a80;letter-spacing:.12em}.txt .k i{font-style:normal;color:#a39886}
+.txt h2{font:600 clamp(28px,7cqh,52px)/1.02 "Cormorant Garamond",serif;margin:.8cqh 0 0;color:var(--ink)}
+.txt .sp{display:grid;grid-template-columns:repeat(3,1fr);margin:0;border-top:1px solid var(--zl);border-bottom:1px solid var(--zl)}
+.txt .sp div{padding:1.6cqh 0}.txt .sp div+div{padding-left:4%;border-left:1px solid #eadfca}
+.txt .sp dt{font:500 clamp(10px,1.9cqh,13px) Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a7a62}
+.txt .sp dd{margin:.4cqh 0 0;font:500 clamp(14px,2.7cqh,18px) Jost,sans-serif;color:var(--ink)}
+.txt .st{font:italic 500 clamp(16px,3.2cqh,21px)/1.45 "Cormorant Garamond",serif;color:#3a342c;margin:3.5cqh 0 0;max-width:none}
+.txt .acts{display:grid;gap:1.6cqh;margin-top:4.5cqh;max-width:none}
+.txt .acts button{display:flex;align-items:center;gap:14px;text-align:left;min-height:0;padding:1.7cqh 18px;justify-content:flex-start;transition:transform .2s,box-shadow .2s}
+.txt .acts button:hover{transform:translateY(-1px);box-shadow:0 8px 14px -10px rgba(40,30,20,.45)}
+.txt .acts svg{flex:none;width:28px;height:28px}
+.txt .acts span{display:flex;flex-direction:column;gap:2px}
+.txt .acts b{font:500 clamp(15px,2.9cqh,18px) Jost,sans-serif}
+.txt .acts small{font:400 clamp(12px,2.2cqh,14px) Jost,sans-serif;opacity:.88}
+.txt .acts .b1{background:var(--f1);border:1px solid var(--b1);color:#1d1b18}
+.txt .acts .b2{background:var(--f2);border:1px solid var(--b2);color:#1d1b18}
+.txt .acts button:hover{filter:brightness(.93)}
+.pic .lupa{background:var(--b1,#137a80)}
+.txt .sp{border-color:var(--b1)}.txt .k{color:var(--b1)}
+.page .in.txt{justify-content:flex-end;padding-bottom:max(13%,64px)}
+.txt .bleed{position:absolute;top:0;right:0;width:112%;height:72%;background:no-repeat right top/contain;cursor:zoom-in;padding:0;z-index:0;-webkit-mask-image:linear-gradient(to bottom,#000 38%,rgba(0,0,0,.18) 58%,transparent 78%);mask-image:linear-gradient(to bottom,#000 38%,rgba(0,0,0,.18) 58%,transparent 78%)}
+@media(max-width:700px){.txt .bleed{height:52%;width:104%}}
+.txt>*:not(.bleed){position:relative;z-index:1}
+.txt .hd{margin-bottom:3cqh}
+.txt h2,.txt .k{text-shadow:0 0 12px var(--paper),0 0 4px var(--paper),0 0 2px var(--paper)}
+#cc{height:auto !important;width:min(100%,calc((96vh - 110px)*.707)) !important;max-height:none !important}
+
+.stw{margin:12px 0 0;position:relative;z-index:1}.tag{display:inline-block;padding:3px 9px;border-radius:2px;font:600 10.5px/1.3 Jost,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:1px;background:#f3ead8;color:#6b4e16;border:1px solid #d4b06a}
+.tag.t-skryto{background:#eee;color:#555;border-color:#aaa}
+.toc .tst{display:block;font:500 11px/1.3 Jost,sans-serif;font-style:normal;color:#8a6a2a;letter-spacing:.03em;margin-top:2px}
+.adm{position:relative;z-index:5;align-self:flex-start;width:max-content;margin-bottom:12px;display:flex;flex-direction:column;gap:3px;background:rgba(255,255,255,.94);border:1px solid #137a80;padding:6px 8px;border-radius:3px;box-shadow:0 4px 14px -6px rgba(0,0,0,.35);font:600 10.5px Jost,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#137a80}
+.adm select{font:500 13px Jost,sans-serif;text-transform:none;letter-spacing:0;color:#1d1b18;padding:4px;border:1px solid #c9c2b5;background:#fff;max-width:230px}
+#amsg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border:1px solid #b33;padding:10px 16px;z-index:99;font:500 14px Jost,sans-serif}
+.admb{position:absolute;left:9%;bottom:3.2%;z-index:6;display:flex;align-items:center;gap:5px;background:none;border:0;padding:4px 2px;font:500 12px Jost,sans-serif;color:#9b9284;cursor:pointer;opacity:.75}
+.admb:hover{opacity:1;color:#137a80}
+#admd{max-width:min(92vw,380px);border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.3)}#admd::backdrop{background:rgba(30,25,20,.35)}
+.admc{display:flex;flex-direction:column;gap:8px;padding:20px;font-family:Jost,sans-serif}.admc b{font:600 22px "Cormorant Garamond",serif}.admc small{color:#8a8174;margin-bottom:4px}
+#admo{display:flex;flex-direction:column;gap:8px}.admc .opt{text-align:left;padding:11px 14px;border:1px solid #d9d1c3;background:#fff;font:500 15px Jost,sans-serif;color:#1d1b18;cursor:pointer;border-radius:3px}
+.admc .opt.on{border-color:#137a80;background:#e8f3f3;box-shadow:inset 3px 0 0 #137a80}
+.admc .x{margin-top:6px;align-self:flex-end;background:none;border:0;color:#137a80;font:500 14px Jost,sans-serif;cursor:pointer}
+@media(min-width:701px){.ctl{position:fixed;top:10px;right:max(4vw,16px);padding:0;z-index:20;gap:10px}.ctl .nb{width:44px;height:44px}.ctl .tb{min-height:44px}.ctl .cnt{min-width:110px;font-size:15px}header.t span{display:none}header.t{padding-top:16px;min-height:44px}}
+.endp{display:flex;align-items:center;justify-content:center;height:100%;background:radial-gradient(circle at 50% 45%,#fbf7ef,#f1e9dc)}.endp img{width:22%;opacity:.55}
+.home{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:10px 18px;border:1.5px solid var(--tyr);color:var(--tyr);background:rgba(251,247,239,.8);font:500 15px Jost,sans-serif;cursor:pointer}.home:hover{background:var(--tyr);color:#fff}
+.admp{display:flex;flex-direction:column;gap:5px;margin:4px 0 8px}.admp>span:first-child,.admh{font:600 11px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#137a80}
+.admp .row{display:flex;gap:8px}.admp input{flex:1;min-width:0;padding:10px 12px;border:1px solid #c9c2b5;font:500 15px Jost,sans-serif}.admp button{padding:0 14px;border:0;background:#137a80;color:#fff;font:500 14px Jost,sans-serif;cursor:pointer}
+
+.lng{display:flex;align-items:center;gap:2px;margin-right:auto;margin-left:22px;font:500 13px Jost,sans-serif;letter-spacing:.08em;color:#b4ab9d}
+.lng button{padding:6px 7px;color:#8a8174;border-bottom:1.5px solid transparent}.lng button.on{color:var(--tyr);border-bottom-color:#d4b06a}
+.admp .cur{display:flex;align-items:center;border:1px solid #c9c2b5;background:#fff}.admp .cur input{border:0;flex:1}.admp .cur i{font-style:normal;padding:0 12px;color:#6b6357;font:600 15px Jost,sans-serif;min-width:20px;text-align:center}
+.admp small{color:#8a8174;font-size:12.5px}.admp>button{align-self:flex-start;min-height:42px;padding:0 18px}
+.flows{display:none}
+@media(min-width:701px){
+body{background:radial-gradient(ellipse at 50% 45%,#fdfbf7 0%,#f6f1ea 55%,#ece5da 100%)}
+.flows{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fl{position:absolute;top:0;bottom:0;width:min(44vw,calc(100vh*.72));background-repeat:no-repeat;background-size:cover;opacity:0;transition:opacity 1.6s ease,transform 2.4s cubic-bezier(.2,.7,.2,1)}
+.fl.l{left:0;background-position:left center;transform:translateX(-12%)}
+.fl.r{right:0;background-position:right center;transform:translateX(12%)}
+body.closed .fl.a{opacity:1;transform:none;animation:drift 22s ease-in-out infinite alternate}
+body.closed.alt .fl.a{opacity:0}
+body.closed.alt .fl.b{opacity:1;transform:none;animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{from{background-size:auto 104%}to{background-size:auto 112%}}
+header.t,.desk,.ctl{position:relative;z-index:1}.ctl{position:fixed}
+header.t b,.lng{background:rgba(251,248,243,.82);padding:4px 12px;border-radius:3px;backdrop-filter:blur(6px)}.lng{padding:2px 6px}.ctl .cnt{background:rgba(251,248,243,.82);backdrop-filter:blur(6px);padding:9px 10px;border-radius:3px}
+}
+@media(prefers-reduced-motion:reduce){.fl{transition:opacity .4s}body.closed .fl.a,body.closed.alt .fl.b{animation:none}}
+.toc .fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}.toc .fil{flex-direction:row}.toc .fil button{display:inline-flex;width:auto;align-items:baseline;gap:4px;line-height:1.3;padding:4px 11px;border:1px solid #d9d1c3;border-radius:20px;font:500 13px Jost,sans-serif;color:#6b6357;background:rgba(255,255,255,.5)}.toc .fil button em{font-style:normal;color:#a39a8c;margin-left:2px}.toc .fil button.on{border-color:var(--tyr);color:var(--tyr);background:#eef6f6}.toc .fil button:disabled{opacity:.45;cursor:default}
+.pc{display:block;white-space:nowrap}.pc.p2{font-size:.86em;color:var(--mut)}
+.cover .fr{pointer-events:none}.lgn{position:relative;z-index:2;display:block;margin:18px auto 0;font:500 12px Jost,sans-serif;color:#b3aa9b;letter-spacing:.06em;opacity:.7}.lgn:hover{opacity:1;color:var(--tyr)}
+#lgd{max-width:min(92vw,360px);border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.3)}#lgd::backdrop{background:rgba(30,25,20,.35)}#lgp{padding:11px 12px;border:1px solid #c9c2b5;font:500 16px Jost,sans-serif}.lge{color:#a33;font-size:14px}.lgok{min-height:44px;background:#137a80;color:#fff;font:500 15px Jost,sans-serif}.lgo{align-self:flex-start;font-size:13px!important;color:#8a8174!important}
+</style>
+</head>
+<body>
+<header class="t"><b>MATY ROSS</b><nav class="lng" aria-label="Jazyk / Language"><button data-lg="cs" lang="cs">CZ</button><span aria-hidden="true">|</span><button data-lg="en" lang="en">EN</button></nav><span id="hint">Listujte posunutím prstem nebo myší do strany, šipkami či klávesnicí</span></header>
+<div id="amsg" role="status" hidden></div><dialog id="lgd" aria-label="Správa"><form class="admc" method="dialog" id="lgf"><b>Správa knihy</b><small>Jen pro autorku. Zadejte heslo, které jste si nastavila v Cloudflare.</small><input id="lgp" type="password" autocomplete="current-password" placeholder="Heslo"><span id="lge" class="lge" hidden></span><button class="lgok" id="lgok" value="ok">Přihlásit</button><button class="x" type="button" id="lgx">Zavřít</button></form></dialog><dialog id="admd" aria-label="Stav obrazu"><div class="admc"><b id="admt"></b><small>Tohle okno vidíte jen vy.</small><div class="admp"><span>Cena</span><label class="cur"><input id="admk" inputmode="numeric" maxlength="12" placeholder="např. 25 000"><i>Kč</i></label><label class="cur"><input id="adme" inputmode="numeric" maxlength="12" placeholder="např. 1 000"><i>€</i></label><small>Prázdné = „na dotaz“. Návštěvníci uvidí obě měny.</small><button id="admcs">Uložit ceny</button></div><span class="admh">Stav obrazu</span><div id="admo"></div><button class="x lgo" type="button" id="lgo" hidden>Odhlásit správu na tomto zařízení</button><button class="x" id="admx">Zavřít</button></div></dialog><div class="flows" aria-hidden="true"><i class="fl l a" style="background-image:url(obrazy/vlevo1.webp)"></i><i class="fl r a" style="background-image:url(obrazy/vpravo1.webp)"></i><i class="fl l b" style="background-image:url(obrazy/vlevo2.webp)"></i><i class="fl r b" style="background-image:url(obrazy/vpravo2.webp)"></i></div><main class="desk"><div id="book"></div></main>
+<div class="ctl"><button class="nb" id="prev" aria-label="Předchozí stránka">←</button><span class="cnt" id="cnt">Obálka</span><button class="nb" id="next" aria-label="Další stránka">→</button><button class="tb" id="toc">Obsah</button></div>
+
+<dialog id="try" aria-label="Vyzkoušet u sebe doma"><div class="bar"><b id="tryT">Vyzkoušet u sebe doma</b><button class="x" id="tryX">Zavřít a vrátit se do knihy</button></div><iframe id="tryF" title="Vyzkoušet obraz ve vašem pokoji"></iframe></dialog>
+<dialog id="zoom" aria-label="Detail plátna"><div id="zw"><img id="zi" alt=""></div><div class="bar"><b id="zt"></b><button class="x" id="zx">Zavřít</button></div></dialog>
+<dialog id="cert" aria-label="Certifikát pravosti"><canvas id="cc" width="1240" height="1754"></canvas>
+<div class="dl"><p id="dlnote"></p><div class="b"><button class="pri" id="dlBtn">Stáhnout PDF</button><button id="dlX">Zavřít</button></div></div></dialog>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/page-flip.browser.js"></script>
+<script>
+{
+const ALL=[
+{n:1,en:"One Heart",t:"Jedno srdce",d:'100 × 130 cm',w:100,h:130,tech:'akryl na plátně',rok:'',s:'obrazy/obraz1.jpg',c1:'#d4b7ad',c2:'#9f746b',f1:'#e8d7ce',f2:'#cdb6ad'},
+{n:2,en:"Italian Harbour",t:"Italský přístav",d:'100 × 180 cm',w:180,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz2.jpg',c1:'#c79779',c2:'#b16c4c',f1:'#e1c7b4',f2:'#d6b29e'},
+{n:3,en:"Blue Woman",t:"Modrá žena",d:'90 × 70 cm',w:70,h:90,tech:'akryl na plátně',rok:'',s:'obrazy/obraz3.jpg',c1:'#7db4c9',c2:'#4c6c86',f1:'#bcd6dc',f2:'#a4b2ba'},
+{n:4,en:"Golden Mind",t:"Zlatá mysl",d:'80 × 80 cm',w:80,h:80,tech:'akryl na plátně',rok:'',s:'obrazy/obraz4.jpg',c1:'#d6b799',c2:'#b47c4a',f1:'#ece0d2',f2:'#e1cbb4'},
+{n:5,en:"Anima and Animus",t:"Anima a Animus",d:'100 × 130 cm',w:100,h:130,tech:'akryl na plátně',rok:'',s:'obrazy/obraz5.jpg',c1:'#ddd8d2',c2:'#b6a09e',f1:'#ece8e0',f2:'#d8ccc6'},
+{n:6,en:"Sunset over the City",t:"Západ slunce nad městem",d:'100 × 180 cm',w:180,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz6.jpg',c1:'#a99a8a',c2:'#60575d',f1:'#d2c8bc',f2:'#aea7a6'},
+{n:7,en:"Ballerina",t:"Baletka",d:'80 × 100 cm',w:80,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz7.jpg',c1:'#d7cdc2',c2:'#a4aaa9',f1:'#e9e2d8',f2:'#d0d0cc'},
+{n:8,en:"Underwater World",t:"Podmořský svět",d:'120 × 100 cm',w:120,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz8.jpg',c1:'#d2cbc1',c2:'#96b0b6',f1:'#e6e1d8',f2:'#c8d4d2'},
+{n:9,en:"Waterfall of Time",t:"Vodopád času",d:'70 × 90 cm',w:70,h:90,tech:'akryl na plátně',rok:'',s:'obrazy/obraz9.jpg',c1:'#835136',c2:'#b87852',f1:'#d2bbaa',f2:'#e2cab7'},
+{n:10,en:"Infinity",t:"Nekonečno",d:'80 × 80 cm',w:80,h:80,tech:'akryl na plátně',rok:'',s:'obrazy/obraz10.jpg',c1:'#8a774e',c2:'#9f997d',f1:'#c2b79e',f2:'#cdc8b6'},
+{n:11,en:"Spark",t:"Jiskra",d:'70 × 50 cm',w:50,h:70,tech:'akryl na plátně',rok:'',s:'obrazy/obraz11.jpg',c1:'#9b473f',c2:'#c19968',f1:'#ddb3ab',f2:'#e5d5bf'},
+{n:12,en:"Towards Brighter Tomorrows",t:"Ke světlým zítřkům",d:'60 × 60 cm',w:60,h:60,tech:'akryl na plátně',rok:'2024',s:'obrazy/obraz12.jpg',c1:'#e1c3b5',c2:'#bf968b',f1:'#edddd3',f2:'#ddc6bd'},
+{n:13,en:"City of Angels",t:"Andělské město",d:'120 × 100 cm',w:100,h:120,tech:'akryl na plátně',rok:'',s:'obrazy/obraz13.jpg',c1:'#e8e2d6',c2:'#bea893',f1:'#f2ece2',f2:'#dcd0c1'},
+{n:14,en:"The Last of the Mohicans",t:"Poslední mohykán",d:'120 × 100 cm',w:120,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz14.jpg',c1:'#436da4',c2:'#7a4532',f1:'#afc4de',f2:'#d1b5a7'},
+{n:15,en:"Solitude",t:"Osamělost",d:'30 × 20 cm',w:20,h:30,tech:'akryl na plátně',rok:'',s:'obrazy/obraz15.jpg',c1:'#c39c6d',c2:'#a27949',f1:'#e6d6c1',f2:'#ceb89c'},
+{n:16,en:"I Am Here",t:"Jsem tu",d:'80 × 80 cm',w:80,h:80,tech:'akryl na plátně',rok:'',s:'obrazy/obraz16.jpg',c1:'#a59785',c2:'#dfd5c8',f1:'#d0c7ba',f2:'#ede6dc'},
+{n:17,en:"Waterfall",t:"Vodopád",d:'70 × 90 cm',w:70,h:90,tech:'akryl na plátně',rok:'',s:'obrazy/obraz17.jpg',c1:'#e5d5c1',c2:'#916a49',f1:'#f2eae0',f2:'#c6b09c'},
+{n:18,en:"Flower",t:"Květina",d:'100 × 130 cm',w:130,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz18.jpg',c1:'#be9a77',c2:'#a17451',f1:'#dcc8b3',f2:'#ceb6a0'},
+{n:19,en:"Storm in the Soul",t:"Bouře v duši",d:'90 × 70 cm',w:70,h:90,tech:'akryl na plátně',rok:'',s:'obrazy/obraz19.jpg',c1:'#97ab46',c2:'#6d8d47',f1:'#d7deaf',f2:'#b4c29b'},
+{n:20,en:"Sunflower",t:"Slunečnice",d:'100 × 80 cm',w:80,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz20.jpg',c1:'#3e627d',c2:'#c5bd96',f1:'#9cacb6',f2:'#e0dac2'},
+{n:21,en:"The Way Out",t:"Cesta ven",d:'60 × 40 cm',w:40,h:60,tech:'akryl na plátně',rok:'',s:'obrazy/obraz21.jpg',c1:'#9c9c89',c2:'#c7c8b8',f1:'#cccabc',f2:'#e1e0d4'},
+{n:22,en:"Little Butterfly",t:"Motýlek",d:'100 × 80 cm',w:100,h:80,tech:'akryl na plátně',rok:'',s:'obrazy/obraz22.jpg',c1:'#c08d64',c2:'#9d5d40',f1:'#e5d0be',f2:'#ccaa97'},
+{n:23,en:"Two",t:"Dva",d:'30 × 20 cm',w:20,h:30,tech:'akryl na plátně',rok:'',s:'obrazy/obraz23.jpg',c1:'#304e60',c2:'#dcd6be',f1:'#96a2a8',f2:'#ece6d6'},
+{n:24,en:"The Violinist",t:"Houslistka",d:'50 × 70 cm',w:50,h:70,tech:'akryl na plátně',rok:'',s:'obrazy/obraz24.jpg',c1:'#e0d3c1',c2:'#5f8aa2',f1:'#eee5d8',f2:'#adc0c8'},
+{n:25,en:"Colours of the City",t:"Barvy velkoměsta",d:'100 × 130 cm',w:130,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz25.jpg',c1:'#ab948a',c2:'#66929f',f1:'#d3c6bc',f2:'#b0c4c7'},
+{n:26,en:"Energy",t:"Energie",d:'100 × 80 cm',w:80,h:100,tech:'akryl na plátně',rok:'',s:'obrazy/obraz26.jpg',c1:'#572623',c2:'#b39078',f1:'#c6a69f',f2:'#d7c4b4'},
+{n:27,en:"Resurrection",t:"Vzkříšení",d:'130 × 100 cm',w:100,h:130,tech:'akryl na plátně',rok:'',s:'obrazy/obraz27.jpg',c1:'#6f6841',c2:'#c1af67',f1:'#b5b098',f2:'#e5ddbf'}];
+let P=ALL.slice();
+const $=s=>document.querySelector(s);let N=P.length;
+let LG=(()=>{try{const v=localStorage.getItem('mr-lang');if(v==='cs'||v==='en')return v}catch(e){}return /^(cs|sk)/i.test(navigator.language||'cs')?'cs':'en'})();
+const I={cs:{hint:'Listujte posunutím prstem nebo myší do strany, šipkami či klávesnicí',prev:'Předchozí stránka',next:'Další stránka',cover:'Obálka',back:'Zadní obálka',page:'Strana',toc:'Obsah',tocSub:'Všechny obrazy v této knize',fAll:'Všechny',fAv:'Jen volné',fNone:'Momentálně nejsou volné žádné obrazy.',work:'Dílo',dims:'Rozměry',tech:'Technika',techV:'akryl na plátně',price:'Cena',onReq:'na dotaz',story:'Krátký příběh obrazu doplní autorka: co ji inspirovalo, jakou použila techniku a do jakého prostoru se hodí.',try:'Vyzkoušet u sebe doma',trySub:'Nahrajte fotku pokoje a obraz si tam pověste',cert:'Certifikát pravosti',certSub:'PDF s pečetí a podpisem autorky',zoom:'Zvětšit obraz',ask:'Zaujal vás obraz?',contact:'Kontakt doplníme.',everyCert:'Ke každému dílu patří certifikát pravosti s podpisem autorky.',home:'Zpět na začátek',orig:'Originální obrazy',close:'Zavřít',closeBack:'Zavřít a vrátit se do knihy',dl:'Stáhnout PDF',
+st_prodano:'Prodáno',st_nedostupne:'Není již k dispozici',st_kopie:'Autorská kopie – originál již není k dispozici',pr_prodano:'prodáno',pr_nedostupne:'nedostupné',pr_kopie:'kopie na dotaz',
+cTitle:'CERTIFIKÁT PRAVOSTI',cSub:'originální umělecké dílo, jediný exemplář',cAuthor:'Autorka',cYear:'Rok vzniku',cNo:'Číslo certifikátu',cTbd:'doplní autorka',cL1:'Potvrzuji, že toto dílo je originál, který jsem vlastnoručně namalovala,',cL2:'a že existuje pouze v tomto jediném exempláři.',cSign:'PODPIS AUTORKY',cSample:'(ukázka, skutečný podpis doplníme)',cDate:'DATUM: ',cSeal:'MATY ROSS · ORIGINÁL · PRAVOST ZARUČENA · ',cFile:'Certifikat',
+nPrev:'Ukázka certifikátu. Popis obrazu a váš skutečný podpis doplníme.',nPrev2:'Ukázka certifikátu. Stažení PDF funguje na zveřejněném webu. Popis a skutečný podpis doplníme.',nLib:'Knihovna pro PDF se nenačetla, zkuste to prosím znovu.',nNo:'Stažení tady není k dispozici. Otevřete web v prohlížeči na počítači.',nOk:'Certifikát je stažený.',nCancel:'Stažení bylo zrušeno.',nFail:'Stažení se nepovedlo, zkuste to prosím znovu.',
+por:'Maty Ross se štětcem: Nemusíš zapadnout. Potřebuješ být pravdivá sama k sobě.',loc:'cs-CZ'},
+en:{hint:'Turn the pages by swiping, with the mouse, the arrows or the keyboard',prev:'Previous page',next:'Next page',cover:'Cover',back:'Back cover',page:'Page',toc:'Contents',tocSub:'All paintings in this book',fAll:'All',fAv:'Available only',fNone:'No paintings are available at the moment.',work:'Work',dims:'Dimensions',tech:'Technique',techV:'acrylic on canvas',price:'Price',onReq:'on request',story:'The artist will add a short story about the painting: what inspired it, how it was made and which space it suits.',try:'Try it in your home',trySub:'Upload a photo of your room and hang the painting there',cert:'Certificate of authenticity',certSub:'PDF with the artist’s seal and signature',zoom:'Enlarge painting',ask:'Interested in a painting?',contact:'Contact details coming soon.',everyCert:'Every work comes with a certificate of authenticity signed by the artist.',home:'Back to the beginning',orig:'Original paintings',close:'Close',closeBack:'Close and return to the book',dl:'Download PDF',
+st_prodano:'Sold',st_nedostupne:'No longer available',st_kopie:'Artist’s copy – the original is no longer available',pr_prodano:'sold',pr_nedostupne:'unavailable',pr_kopie:'copy on request',
+cTitle:'CERTIFICATE OF AUTHENTICITY',cSub:'original work of art, one of a kind',cAuthor:'Artist',cYear:'Year',cNo:'Certificate No.',cTbd:'to be added',cL1:'I confirm that this work is an original painted by my own hand',cL2:'and that it exists only as this single piece.',cSign:'SIGNATURE OF THE ARTIST',cSample:'(sample, the real signature will follow)',cDate:'DATE: ',cSeal:'MATY ROSS · ORIGINAL · AUTHENTICITY GUARANTEED · ',cFile:'Certificate',
+nPrev:'Sample certificate. The description and the artist’s real signature will be added.',nPrev2:'Sample certificate. PDF download works on the published website.',nLib:'The PDF library did not load, please try again.',nNo:'Download is not available here. Open the website in a desktop browser.',nOk:'The certificate has been downloaded.',nCancel:'Download cancelled.',nFail:'Download failed, please try again.',
+por:'Maty Ross with a brush: You don’t have to fit in. You need to be true to yourself.',loc:'en-GB'}};
+const t=k=>(I[LG]&&I[LG][k]!==undefined)?I[LG][k]:I.cs[k];
+const TT=p=>LG==='en'&&p.en?p.en:p.t;
+
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- certifikát ---------- */
+const cc=$('#cc'),cert=$('#cert');let certI=0,dls=null;
+try{window.claude&&claude.use('downloads').then(d=>{dls=d}).catch(()=>{})}catch(e){}
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function drawCert(i){const p=P[i];cc.width=1240;cc.height=1754;const x=cc.getContext('2d'),W=cc.width,H=cc.height;try{await Promise.all(['400 80px "Great Vibes"','600 70px "Cormorant Garamond"','500 40px "Cormorant Garamond"','italic 500 56px "Cormorant Garamond"','italic 500 30px "Cormorant Garamond"','400 26px Jost','500 22px Jost'].map(f=>document.fonts.load(f)))}catch(e){}await document.fonts.ready;
+const gold=(a,b,c,d)=>{const g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,'#e9cf8e');g.addColorStop(.35,'#b88a3a');g.addColorStop(.6,'#f1dba0');g.addColorStop(1,'#a87a2e');return g};
+x.fillStyle='#fffdf7';x.fillRect(0,0,W,H);
+/* jemná textura papíru */
+for(let k=0;k<2200;k++){x.fillStyle=`rgba(160,130,80,${Math.random()*.035})`;x.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}
+/* rám */
+x.strokeStyle=gold(0,0,W,H);x.lineWidth=9;x.strokeRect(44,44,W-88,H-88);x.lineWidth=1.6;x.strokeRect(66,66,W-132,H-132);
+x.strokeStyle='rgba(19,122,128,.55)';x.lineWidth=1.2;x.strokeRect(76,76,W-152,H-152);
+/* rohové ozdoby */
+x.fillStyle=gold(0,0,W,H);[[66,66],[W-66,66],[66,H-66],[W-66,H-66]].forEach(([a,b])=>{x.save();x.translate(a,b);x.rotate(Math.PI/4);x.fillRect(-11,-11,22,22);x.restore()});
+/* logo */
+const lg=await loadImg('obrazy/logo.png');if(lg)x.drawImage(lg,W/2-85,108,170,169);
+x.textAlign='center';x.fillStyle='#2a2622';
+x.font='600 70px "Cormorant Garamond"';x.letterSpacing='8px';x.fillText(t('cTitle'),W/2,370);x.letterSpacing='0px';
+x.font='italic 500 30px "Cormorant Garamond"';x.fillStyle='#137a80';x.fillText(t('cSub'),W/2,418);
+x.strokeStyle=gold(W/2-160,0,W/2+160,0);x.lineWidth=2;x.beginPath();x.moveTo(W/2-160,450);x.lineTo(W/2-14,450);x.moveTo(W/2+14,450);x.lineTo(W/2+160,450);x.stroke();
+x.save();x.translate(W/2,450);x.rotate(Math.PI/4);x.fillStyle='#c29a4c';x.fillRect(-6,-6,12,12);x.restore();
+/* obraz */
+const im=await loadImg(p.s);let bottom=1000;if(im){const mw=700,mh=440,k=Math.min(mw/im.width,mh/im.height),iw=im.width*k,ih=im.height*k,ix=(W-iw)/2,iy=490+(mh-ih)/2;
+x.shadowColor='rgba(40,30,20,.3)';x.shadowBlur=28;x.shadowOffsetY=12;x.fillStyle='#fff';x.fillRect(ix-14,iy-14,iw+28,ih+28);x.shadowColor='transparent';
+x.drawImage(im,ix,iy,iw,ih);x.strokeStyle='#d9c79e';x.lineWidth=1;x.strokeRect(ix-14,iy-14,iw+28,ih+28);bottom=iy+ih+14}
+/* název */
+x.fillStyle='#2a2622';x.font='italic 500 56px "Cormorant Garamond"';x.fillText(LG==='en'?'“'+TT(p)+'”':'„'+p.t+'“',W/2,bottom+80);
+/* údaje */
+const rows=[[t('cAuthor'),'Maty Ross'],[t('dims'),p.d],[t('tech'),t('techV')],[t('cYear'),p.rok||t('cTbd')],[t('cNo'),`MR-${String(p.n).padStart(3,'0')}`]];
+let y=bottom+140;rows.forEach(r=>{x.textAlign='right';x.fillStyle='#8a7a62';x.font='500 22px Jost';x.fillText(r[0].toUpperCase(),W/2-24,y);x.textAlign='left';x.fillStyle='#2a2622';x.font='400 26px Jost';x.fillText(r[1],W/2+24,y);y+=40});
+x.textAlign='center';x.font='italic 500 30px "Cormorant Garamond"';x.fillStyle='#4a4138';
+[t('cL1'),t('cL2')].forEach((l,k)=>x.fillText(l,W/2,y+24+k*40));
+/* podpis vlevo dole */
+const sy=H-215;x.textAlign='center';x.fillStyle='#2a2622';x.font='400 80px "Great Vibes"';x.fillText('Maty Ross',360,sy-14);
+x.strokeStyle='#b8914a';x.lineWidth=1.5;x.beginPath();x.moveTo(190,sy+8);x.lineTo(530,sy+8);x.stroke();
+x.font='500 20px Jost';x.fillStyle='#8a7a62';x.fillText(t('cSign'),360,sy+40);x.font='400 18px Jost';x.fillText(t('cSample'),360,sy+66);
+x.font='500 20px Jost';x.fillText(t('cDate')+new Date().toLocaleDateString(t('loc')),360,sy+100);
+/* pečeť vpravo dole */
+drawSeal(x,W-300,H-250,124,lg);}
+function drawSeal(x,cx,cy,R,lg){
+/* stuhy */
+x.save();x.translate(cx,cy);[-1,1].forEach(s=>{x.save();x.rotate(s*.32);const rg=x.createLinearGradient(-30,0,30,0);rg.addColorStop(0,'#0e6267');rg.addColorStop(.5,'#1a9aa1');rg.addColorStop(1,'#0e6267');x.fillStyle=rg;x.beginPath();x.moveTo(-34,R*.6);x.lineTo(34,R*.6);x.lineTo(34,R*1.3);x.lineTo(0,R*1.12);x.lineTo(-34,R*1.3);x.closePath();x.fill();x.restore()});
+/* zubatý okraj */
+const n=48;x.beginPath();for(let k=0;k<=n*2;k++){const a=k*Math.PI/n,r=k%2?R:R*.93;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();
+const g=x.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R*1.1);g.addColorStop(0,'#fbeab8');g.addColorStop(.45,'#d6ab55');g.addColorStop(.8,'#a57629');g.addColorStop(1,'#7d5717');
+x.shadowColor='rgba(60,40,10,.35)';x.shadowBlur=18;x.shadowOffsetY=6;x.fillStyle=g;x.fill();x.shadowColor='transparent';
+/* vnitřní kruhy */
+x.strokeStyle='rgba(255,246,214,.85)';x.lineWidth=2.5;x.beginPath();x.arc(0,0,R*.84,0,7);x.stroke();
+x.strokeStyle='rgba(110,75,20,.6)';x.lineWidth=1.5;x.beginPath();x.arc(0,0,R*.62,0,7);x.stroke();
+/* text dokola */
+const txt=t('cSeal');x.font='600 19px Jost';x.fillStyle='#5a3d0c';x.textAlign='center';x.textBaseline='middle';
+const step=2*Math.PI/txt.length;for(let k=0;k<txt.length;k++){x.save();x.rotate(-Math.PI/2+k*step);x.translate(0,-R*.73);x.fillText(txt[k],0,0);x.restore()}
+x.textBaseline='alphabetic';
+/* střed s logem */
+const c=x.createRadialGradient(-R*.2,-R*.2,4,0,0,R*.62);c.addColorStop(0,'#fff8e2');c.addColorStop(1,'#efd9a2');x.fillStyle=c;x.beginPath();x.arc(0,0,R*.6,0,7);x.fill();
+if(lg)x.drawImage(lg,-R*.52,-R*.52,R*1.04,R*1.03);
+x.restore()}
+async function openCert(i){certI=i;await drawCert(i);$('#dlnote').textContent=(dls||!window.claude)?t('nPrev'):t('nPrev2');try{cert.showModal()}catch(e){cert.setAttribute('open','')}}
+$('#dlX').addEventListener('click',()=>cert.close());
+$('#dlBtn').addEventListener('click',async()=>{const n=$('#dlnote');if(!window.jspdf){n.textContent=t('nLib');return}
+const pdf=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});pdf.addImage(cc.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297);
+const blob=pdf.output('blob'),name=`${t('cFile')}-${TT(P[certI]).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'-')}.pdf`;
+if(!dls){if(window.claude){n.textContent=t('nNo');return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);n.textContent=t('nOk');return}
+try{await dls.save({filename:name,data:blob});n.textContent=t('nOk')}catch(e){n.textContent=e&&e.code==='declined'?t('nCancel'):t('nFail')}});
+
+
+
+const pg=i=>1+i*2; // levá strana díla i
+let TS=1+N*2; // první strana obsahu (na konci knihy)
+const STL={'':'V nabídce',prodano:'Prodáno',nedostupne:'Není již k dispozici',kopie:'Autorská kopie – originál již není k dispozici',skryto:'Odebrat z knihy (návštěvníci ho neuvidí)'};
+const CENA={prodano:'prodáno',nedostupne:'nedostupné',kopie:'kopie na dotaz'};
+let ST={},CE={},OWN=false,dbRef=null,FIL=false;
+const visAll=()=>ALL.filter(p=>OWN||ST[p.n]!=='skryto'),avN=()=>ALL.filter(p=>!ST[p.n]).length;
+const filH=()=>{const a=avN();return `<p class="tsub fil" role="group" aria-label="${t('tocSub')}"><button data-fil="0" class="${FIL?'':'on'}" aria-pressed="${!FIL}">${t('fAll')} <em>${visAll().length}</em></button><button data-fil="1" class="${FIL?'on':''}" aria-pressed="${FIL}"${a?'':' disabled'}>${t('fAv')} <em>${a}</em></button></p>`};
+const tagH=p=>{const v=ST[p.n]||'';return v?`<span class="tag t-${v}">${v==='skryto'?'Skryto před návštěvníky':esc(t('st_'+v))}</span>`:''};
+const fmtN=v=>{const d=String(v||'').replace(/[^0-9]/g,'');return d?Number(d).toLocaleString(t('loc')).replace(/,/g,LG==='en'?',':' '):''};
+const priceH=p=>{const v=ST[p.n];if(v==='prodano'||v==='nedostupne')return t('pr_'+v);const c=CE[p.n]||{};const k=fmtN(c.k),e=fmtN(c.e);const parts=LG==='en'?[e&&'€'+e,k&&k+' CZK']:[k&&k+' Kč',e&&e+' €'];const pp=parts.filter(Boolean);return pp.length?pp.map((x,i)=>`<span class="pc${i?' p2':''}">${esc(x)}</span>`).join(''):(v==='kopie'?t('pr_kopie'):t('onReq'))};
+const admH0=p=>OWN?`<label class="adm"><span>Stav obrazu</span><select data-st="${p.n}">${Object.keys(STL).map(k=>`<option value="${k}"${(ST[p.n]||'')===k?' selected':''}>${STL[k]}</option>`).join('')}</select></label>`:'';
+let book=$('#book');
+function buildHTML(){
+let h=`<div class="page cover front" data-density="hard"><div class="in"><img class="por" src="obrazy/uvod.jpg" alt="${esc(t('por'))}" draggable="false"></div></div>`;
+const tocRow=(p,i)=>`<li><button data-go="${pg(i)}"><span class="th"><img src="${p.s}" alt="" draggable="false"></span><span class="tt"><small>${String(i+1).padStart(2,'0')}</small><b>${esc(TT(p))}</b>${ST[p.n]&&ST[p.n]!=='skryto'?`<em class="tst">${esc(t('st_'+ST[p.n]))}</em>`:''}</span><span class="pg">${pg(i)}</span></button></li>`;
+
+
+P.forEach((p,i)=>{h+=`<div class="page l"><div class="in pic" style="--b1:${p.c1}"><button class="zb" data-zoom="${i}" aria-label="${t('zoom')}: ${esc(TT(p))}"><img src="${p.s}" alt="${esc(TT(p))}" draggable="false"><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></span></button><div class="c"><span class="cn">N° ${String(i+1).padStart(2,'0')}</span><span class="ct">${esc(TT(p))}</span><span class="cd">${esc(p.d)}</span></div></div><div class="pn">${pg(i)}</div></div>`
+h+=`<div class="page r"><div class="in txt" style="--b1:${p.c1};--b2:${p.c2};--f1:${p.f1};--f2:${p.f2}"><button class="bleed" data-zoom="${i}" aria-label="${t('zoom')}: ${esc(TT(p))}" style="background-image:url(obrazy/rozlity${p.n}.webp)"></button><div class="hd"><div><div class="k">${t('work')} ${String(i+1).padStart(2,'0')} <i>/ ${N}</i></div><h2>${esc(TT(p))}</h2></div></div><dl class="sp"><div><dt>${t('dims')}</dt><dd>${p.d}</dd></div><div><dt>${t('tech')}</dt><dd>${t('techV')}</dd></div><div><dt>${t('price')}</dt><dd>${priceH(p)}</dd></div></dl>${tagH(p)?`<div class="stw">${tagH(p)}</div>`:''}<p class="st">${t('story')}</p><div class="acts"><button class="b1" data-try="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="9" y="11.5" width="6" height="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span><b>${t('try')}</b><small>${t('trySub')}</small></span></button><button class="b2" data-cert="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 14.5 7 21l5-2.5 5 2.5-1.5-6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m9.6 9.6 1.7 1.7 3.2-3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span><b>${t('cert')}</b><small>${t('certSub')}</small></span></button></div></div>${OWN?`<button class="admb" data-adm="${p.n}" aria-label="Stav obrazu (vidíte jen vy)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Stav</button>`:''}<div class="pn">${pg(i)+1}</div></div>`});
+{const ch=[];for(let k=0;k<N;k+=6)ch.push(k);if(ch.length%2)ch.push(-1);
+ch.forEach((k,j)=>{const side=j%2?'r':'l';const items=k<0?'':P.slice(k,k+6).map((p,i)=>tocRow(p,k+i)).join('');
+h+=`<div class="page ${side}"><div class="in toc"><h3${j?' class="cont"':''}>${t('toc')}</h3>${j?'<p class="tsub">&nbsp;</p>':filH()}<ol>${items}</ol></div><div class="pn">${TS+j}</div></div>`});
+window.__tocN=ch.length}
+h+=`<div class="page l"><div class="in ttl"><h2>${t('ask')}</h2><div class="orn"></div><p>${t('contact')}</p><p>${t('everyCert')}</p><button class="home" data-go="0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>${t('home')}</button></div><div class="pn">${TS+window.__tocN}</div></div>`;
+h+=`<div class="page r"><div class="in endp"><img src="obrazy/logo.png" alt="" draggable="false"></div></div>`;
+h+=`<div class="page cover back" data-density="hard"><div class="in"><div class="fr"></div><p>Maty Ross</p><small>${t('orig')}</small><button class="home" data-go="0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>${t('home')}</button>${!window.claude&&!OWN?`<button class="lgn" data-login>${LG==='en'?'Admin':'Správa'}</button>`:''}</div></div>`;
+book.innerHTML=h}
+const cntT=i=>{if(i===0)return t('cover');const last=pf?pf.getPageCount()-1:0;if(i>=last)return t('back');return `${t('page')} ${i}${i+1<last&&!portrait?'–'+(i+1):''}`};
+let pf=null,portrait=false;
+function init(){if(!window.St){book.innerHTML='<p style="text-align:center;padding:40px">Knihu se nepodařilo načíst. Obnovte prosím stránku.</p>';return}
+pf=new St.PageFlip(book,{width:560,height:Math.round(560*PR),size:'stretch',minWidth:280,maxWidth:900,minHeight:380,maxHeight:1220,maxShadowOpacity:.45,showCover:true,mobileScrollSupport:false,flippingTime:900,usePortrait:true,clickEventForward:true,useMouseEvents:false});
+pf.loadFromHTML(document.querySelectorAll('#book .page'));
+pf.on('flip',e=>{$('#cnt').textContent=cntT(e.data);pos(e.data)});
+pf.on('changeState',e=>{if(e.data==='flipping'||e.data==='user_fold'){book.style.transform='translateX(0)';document.body.classList.remove('closed')}else if(e.data==='read')pos(pf.getCurrentPageIndex())});
+/* Listování: táhnutí prstem/myší kdekoli (vlevo = další, vpravo = předchozí), klepnutí na obraz = zvětšení */
+if(!window.__ls){window.__ls=1;let sw=null,eatClick=false;
+const desk=$('.desk');
+addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('dialog,input,select,textarea'))return;sw={x:e.clientX,y:e.clientY}});
+addEventListener('pointercancel',()=>{sw=null});
+addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2&&pf){eatClick=true;setTimeout(()=>eatClick=false,350);dx<0?pf.flipNext():pf.flipPrev()}});
+desk.addEventListener('click',e=>{if(eatClick){e.preventDefault();e.stopPropagation();eatClick=false;return}
+  if(!pf||e.target.closest('button,a,img,[data-zoom],select,label,.adm'))return;
+  const r=book.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  e.clientX>r.left+r.width/2?pf.flipNext():pf.flipPrev()},true);}
+pf.on('changeOrientation',e=>{portrait=e.data==='portrait';pos(pf.getCurrentPageIndex())});
+portrait=pf.getOrientation&&pf.getOrientation()==='portrait';$('#cnt').textContent=cntT(0);pos(pf.getCurrentPageIndex())}
+function pos(i){if(!pf)return;const last=pf.getPageCount()-1;const land=pf.getOrientation&&pf.getOrientation()==='landscape';const pw=pf.getRender().getRect().pageWidth;document.body.classList.toggle('closed',!!land&&(i===0||i>=last));book.style.transform=!land?'':i===0?`translateX(${-pw/2}px)`:i>=last?`translateX(${pw/2}px)`:'translateX(0)'}
+var PR=760/560;
+function fit(){const wide=innerWidth>700;const hd=$('header.t').offsetHeight,ct=wide?0:($('.ctl').offsetHeight||94);const vh=innerHeight-hd-ct-30;
+if(!wide&&!pf){const pw=innerWidth*.94;PR=Math.max(760/560,Math.min(vh/pw,1/0.58))}const ratio=PR;const pageW=Math.min(wide?(innerWidth*.96)/2:innerWidth*.94,vh/ratio);const W=Math.floor(wide?pageW*2:pageW);book.style.width=W+'px';book.style.maxWidth='100%';$('.desk').style.maxWidth=(W+24)+'px'}
+buildHTML();fit();init();
+function rebuild(keepN){const all=ALL.filter(p=>(OWN||ST[p.n]!=='skryto')&&(!FIL||!ST[p.n]));P=all.slice();N=P.length;TS=1+N*2;
+const wrap=$('.desk');try{pf&&pf.destroy()}catch(e){}pf=null;wrap.innerHTML='<div id="book"></div>';book=$('#book');buildHTML();fit();init();
+const k=P.findIndex(p=>p.n===keepN);if(pf&&k>=0)pf.turnToPage(pg(k));if(pf){$('#cnt').textContent=cntT(pf.getCurrentPageIndex());pos(pf.getCurrentPageIndex())}}
+function curN(){if(!pf)return 0;const i=pf.getCurrentPageIndex();const k=Math.floor((i-1)/2);return P[k]?P[k].n:0}
+const admd=$('#admd');$('#admx').addEventListener('click',()=>admd.close());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b||!OWN)return;e.stopPropagation();const n=+b.dataset.adm;const p=ALL.find(q=>q.n===n);$('#admt').textContent=p.t;const ce=CE[n]||{};$('#admk').value=fmtN(ce.k);$('#adme').value=fmtN(ce.e);$('#admcs').dataset.n=n;
+$('#admo').innerHTML=Object.keys(STL).map(k=>`<button class="opt${(ST[n]||'')===k?' on':''}" data-setst="${k}" data-n="${n}">${STL[k]}</button>`).join('');try{admd.showModal()}catch(err){admd.setAttribute('open','')}},true);
+$('#admo').addEventListener('click',e=>{const o=e.target.closest('[data-setst]');if(!o)return;admd.close();setSt(+o.dataset.n,o.dataset.setst)});
+$('#admcs').addEventListener('click',async()=>{const n=+$('#admcs').dataset.n;const dg=x=>$(x).value.replace(/[^0-9]/g,'').slice(0,10);const k=dg('#admk'),e2=dg('#adme');const old=CE[n];if(k||e2){CE[n]={};if(k)CE[n].k=k;if(e2)CE[n].e=e2}else delete CE[n];admd.close();rebuild(n);
+if(dbRef){try{await dbRef.set({s:ST,c:CE})}catch(err){if(old)CE[n]=old;else delete CE[n];rebuild(n);alertMsg('Cenu se nepodařilo uložit. Zkuste to prosím znovu.')}}});
+['#admk','#adme'].forEach(x=>$(x).addEventListener('keydown',e=>{if(e.key==='Enter')$('#admcs').click()}));
+async function setSt(n,v){if(!OWN)return;const old=ST[n]||'';if(v)ST[n]=v;else delete ST[n];
+const keep=n;rebuild(keep);
+if(dbRef){try{await dbRef.set({s:ST,c:CE})}catch(err){if(old)ST[n]=old;else delete ST[n];rebuild(keep);alertMsg('Změnu se nepodařilo uložit. Zkuste to prosím znovu.')}}}
+function alertMsg(t){const m=$('#amsg');if(!m)return;m.textContent=t;m.hidden=false;setTimeout(()=>m.hidden=true,4000)}
+const APP=!window.claude;let AK='';try{AK=localStorage.getItem('mr-admin')||''}catch(e){}
+const apiRef={get:async()=>{const r=await fetch('api/stav',{cache:'no-store'});if(!r.ok)throw 0;return r.json()},set:async o=>{const r=await fetch('api/stav',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+AK},body:JSON.stringify(o)});if(!r.ok)throw 0}};
+(async()=>{try{const c=window.claude;let db=null;if(c){const u=await c.use('user');OWN=!!(u&&(await u.isOwner()));db=await c.use('db')}else{if(AK){try{const r=await fetch('api/login',{method:'POST',headers:{authorization:'Bearer '+AK}});OWN=r.ok;if(r.status===401){AK='';localStorage.removeItem('mr-admin')}}catch(e){}}}
+if(db||APP){dbRef=db?db.doc('galerie/stav'):apiRef;const t=new Promise(r=>setTimeout(()=>r(null),10000));const snap=await Promise.race([dbRef.get(),t]);let d=snap;if(d&&typeof d.data==='function')d=d.data();if(d&&d.s&&typeof d.s==='object'){for(const[k,v] of Object.entries(d.s))if(STL[v]!==undefined&&v)ST[k]=v}if(d&&d.c&&typeof d.c==='object'){for(const[k,v] of Object.entries(d.c)){const dg=x=>String(x||'').replace(/[^0-9]/g,'').slice(0,10);if(v&&typeof v==='object'){const o={};if(dg(v.k))o.k=dg(v.k);if(dg(v.e))o.e=dg(v.e);if(o.k||o.e)CE[k]=o}else if(typeof v==='string'&&dg(v)){CE[k]=/€|eur/i.test(v)?{e:dg(v)}:{k:dg(v)}}}}}
+if(OWN||Object.keys(ST).length)rebuild(curN());if(OWN)document.body.classList.add('own')}catch(e){}})();
+
+function applyStatic(){document.documentElement.lang=LG;$('#hint').textContent=t('hint');$('#prev').setAttribute('aria-label',t('prev'));$('#next').setAttribute('aria-label',t('next'));$('#toc').textContent=t('toc');$('#tryT').textContent=t('try');$('#tryX').textContent=t('closeBack');$('#zx').textContent=t('close');$('#dlX').textContent=t('close');$('#dlBtn').textContent=t('dl');document.querySelectorAll('[data-lg]').forEach(b=>{b.classList.toggle('on',b.dataset.lg===LG);b.setAttribute('aria-pressed',b.dataset.lg===LG)});if(pf)$('#cnt').textContent=cntT(pf.getCurrentPageIndex())}
+document.querySelectorAll('[data-lg]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.lg===LG)return;LG=b.dataset.lg;try{localStorage.setItem('mr-lang',LG)}catch(e){}const i=pf?pf.getCurrentPageIndex():0;applyStatic();rebuild(-1);if(pf&&i){pf.turnToPage(Math.min(i,pf.getPageCount()-1));$('#cnt').textContent=cntT(pf.getCurrentPageIndex());pos(pf.getCurrentPageIndex())}}));
+applyStatic();
+const lgd=$('#lgd');
+document.addEventListener('click',e=>{if(!e.target.closest('[data-login]'))return;e.stopPropagation();$('#lge').hidden=true;$('#lgp').value='';try{lgd.showModal()}catch(err){lgd.setAttribute('open','')}setTimeout(()=>$('#lgp').focus(),50)},true);
+$('#lgx').addEventListener('click',()=>lgd.close());
+$('#lgf').addEventListener('submit',async e=>{e.preventDefault();const p=$('#lgp').value.trim();if(!p)return;const er=$('#lge');er.hidden=true;$('#lgok').disabled=true;
+try{const r=await fetch('api/login',{method:'POST',headers:{authorization:'Bearer '+p}});if(r.ok){AK=p;try{localStorage.setItem('mr-admin',p)}catch(x){}OWN=true;document.body.classList.add('own');lgd.close();rebuild(-1);if(pf){const l=pf.getPageCount()-1;pf.turnToPage(l);$('#cnt').textContent=cntT(l);pos(l)}}else{er.textContent=r.status===401?'Heslo nesedí.':'Správa zatím není zapnutá (chybí heslo nebo úložiště v Cloudflare).';er.hidden=false}}catch(x){er.textContent='Bez připojení k internetu se nelze přihlásit.';er.hidden=false}$('#lgok').disabled=false});
+if(!window.claude){$('#lgo').hidden=false;$('#lgo').addEventListener('click',()=>{try{localStorage.removeItem('mr-admin')}catch(x){}location.reload()})}
+if('serviceWorker' in navigator&&!window.claude&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+setInterval(()=>{if(document.body.classList.contains('closed'))document.body.classList.toggle('alt')},9000);
+$('#prev').addEventListener('click',()=>pf&&pf.flipPrev());$('#next').addEventListener('click',()=>pf&&pf.flipNext());$('#toc').addEventListener('click',()=>pf&&pf.flip(TS));
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!pf)return;if(e.key=='ArrowRight')pf.flipNext();if(e.key=='ArrowLeft')pf.flipPrev()});
+const tryD=$('#try'),tryF=$('#tryF');
+function openTry(i){$('#tryT').textContent=t('try')+': '+TT(P[i]);const hsh='obraz-'+(P[i].n-1)+'&lang='+LG;const u='vyzkouset.html#'+hsh;if(!tryF.getAttribute('src')||tryF.dataset.lg!==LG){tryF.dataset.lg=LG;tryF.setAttribute('src',u)}else tryF.contentWindow.location.hash=hsh;try{tryD.showModal()}catch(e){tryD.setAttribute('open','')}}
+$('#tryX').addEventListener('click',()=>tryD.close());
+const zd=$('#zoom'),zw=$('#zw'),zi=$('#zi');let zz=false;
+function openZoom(i){zi.src=P[i].s;zi.alt=TT(P[i]);$('#zt').textContent=TT(P[i]);zz=false;zi.style.transform='';zw.classList.remove('z');try{zd.showModal()}catch(e){zd.setAttribute('open','')}}
+function org(e){const r=zi.getBoundingClientRect();zi.style.transformOrigin=`${Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))}% ${Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))}%`}
+zw.addEventListener('click',e=>{zz=!zz;if(zz)org(e);zi.style.transform=zz?'scale(2.6)':'';zw.classList.toggle('z',zz)});zw.addEventListener('pointermove',e=>{if(zz)org(e)});
+$('#zx').addEventListener('click',()=>zd.close());
+document.addEventListener('click',e=>{const t=e.target.closest('[data-try]');if(t){e.stopPropagation();openTry(+t.dataset.try);return}const c=e.target.closest('[data-cert]');if(c){e.stopPropagation();openCert(+c.dataset.cert);return}
+const fb=e.target.closest('[data-fil]');if(fb&&!fb.disabled){e.stopPropagation();const v=fb.dataset.fil==='1';if(v!==FIL){FIL=v;rebuild(-1);if(pf){pf.turnToPage(TS);const u=()=>{if(pf){$('#cnt').textContent=cntT(TS);pos(TS)}};u();setTimeout(u,60);setTimeout(u,400)}}return}const g=e.target.closest('[data-go]');if(g&&pf){pf.flip(+g.dataset.go);return}const z=e.target.closest('[data-zoom]');if(z){openZoom(+z.dataset.zoom)}},true);
+}
+</script>
+</body>
+</html>

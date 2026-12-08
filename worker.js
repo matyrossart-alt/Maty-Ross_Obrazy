@@ -1,0 +1,61 @@
+// Maty Ross – kniha obrazů. Statické soubory + malé API pro stavy a ceny obrazů.
+const OK_ST = new Set(['prodano', 'nedostupne', 'kopie', 'skryto']);
+const J = (o, st = 200) => new Response(typeof o === 'string' ? o : JSON.stringify(o), {
+  status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+async function same(a, b) {
+  const e = new TextEncoder();
+  const [x, y] = await Promise.all([crypto.subtle.digest('SHA-256', e.encode(a)), crypto.subtle.digest('SHA-256', e.encode(b))]);
+  const p = new Uint8Array(x), q = new Uint8Array(y); let d = 0;
+  for (let i = 0; i < p.length; i++) d |= p[i] ^ q[i];
+  return d === 0;
+}
+async function authed(req, env) {
+  const h = req.headers.get('authorization') || '';
+  const pw = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!env.ADMIN_HESLO || !pw) return false;
+  const ok = await same(pw, env.ADMIN_HESLO);
+  if (!ok) await new Promise(r => setTimeout(r, 800));
+  return ok;
+}
+function clean(d) {
+  const out = { s: {}, c: {} };
+  const dg = x => String(x ?? '').replace(/[^0-9]/g, '').slice(0, 10);
+  if (d && typeof d.s === 'object') for (const [k, v] of Object.entries(d.s))
+    if (/^\d{1,3}$/.test(k) && OK_ST.has(v)) out.s[k] = v;
+  if (d && typeof d.c === 'object') for (const [k, v] of Object.entries(d.c)) {
+    if (!/^\d{1,3}$/.test(k) || !v || typeof v !== 'object') continue;
+    const o = {}; if (dg(v.k)) o.k = dg(v.k); if (dg(v.e)) o.e = dg(v.e);
+    if (o.k || o.e) out.c[k] = o;
+  }
+  return out;
+}
+
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url);
+    if (u.pathname === '/api/stav') {
+      if (req.method === 'GET') {
+        let v = env.STAV ? await env.STAV.get('stav') : null;
+        if (!v) v = await (await env.ASSETS.fetch(new URL('/stav.json', u))).text();
+        return J(v);
+      }
+      if (req.method === 'PUT') {
+        if (!env.STAV || !env.ADMIN_HESLO) return J({ chyba: 'sprava neni zapnuta' }, 503);
+        if (!(await authed(req, env))) return J({ chyba: 'heslo' }, 401);
+        const t = await req.text();
+        if (t.length > 50000) return J({ chyba: 'moc velke' }, 413);
+        let d; try { d = JSON.parse(t); } catch { return J({ chyba: 'json' }, 400); }
+        await env.STAV.put('stav', JSON.stringify(clean(d)));
+        return J({ ok: true });
+      }
+      return J({ chyba: 'metoda' }, 405);
+    }
+    if (u.pathname === '/api/login') {
+      if (req.method !== 'POST') return J({ chyba: 'metoda' }, 405);
+      if (!env.STAV || !env.ADMIN_HESLO) return J({ chyba: 'sprava neni zapnuta' }, 503);
+      return (await authed(req, env)) ? J({ ok: true }) : J({ chyba: 'heslo' }, 401);
+    }
+    return env.ASSETS.fetch(req);
+  }
+};

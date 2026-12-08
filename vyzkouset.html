@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vyzkoušet u sebe doma</title>
+<meta name="claude:search" content="Nástroj, který vloží obraz Maty Ross do fotky vašeho pokoje. Nahrajete fotku stěny, obraz posunete, roztáhnete, otočíte a vyberete rám.">
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+/* VOICE: klidný pracovní stůl vedle knihy
+   IDEA: list z knihy přiložený k vaší zdi
+   PICTURE: fotka pokoje s obrazem a úchyty v rozích
+   COLOUR and TYPE: papír, inkoust, teal knihy; Cormorant Garamond + Jost
+   LAYOUT: scéna vlevo, ovládání vpravo, na mobilu pod sebou */
+:root{color-scheme:light;--ink:#1d1b18;--mut:#4a453e;--line:#d9d1c4;--acc:#137a80}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fbf7ef;color:var(--ink);font:17px/1.6 Jost,system-ui,sans-serif}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;padding:20px}
+.view{position:sticky;top:12px}
+.frame{width:fit-content;max-width:100%;margin:0 auto;box-shadow:0 24px 50px -30px rgba(30,25,20,.55)}
+.stage{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#eee}
+.stage>img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 90px);pointer-events:none}
+.drop{position:absolute;inset:0;display:none;place-items:center;background:rgba(31,77,74,.6);color:#fff;font:italic 500 30px "Cormorant Garamond",serif}
+.stage.over .drop{display:grid}
+#art{position:absolute;left:0;top:0;transform-origin:0 0;cursor:move;filter:drop-shadow(6px 10px 10px rgba(0,0,0,.35))}
+.h{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;background:#fff;border:5px solid var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:nwse-resize;touch-action:none}
+.h[data-i="1"],.h[data-i="3"]{cursor:nesw-resize}.stage.clean .h{display:none}
+.tip{font-size:15px;color:var(--mut);margin:12px 0 0}
+.side{display:grid;gap:18px}
+h4{margin:0;font-size:15px;font-weight:500;color:var(--mut)}
+.now{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:center}.now img{width:60px;height:60px;object-fit:contain;background:#efe8dc}
+.now b{display:block;font:italic 500 24px/1.15 "Cormorant Garamond",serif}.now span{color:var(--mut);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:500 16px Jost,sans-serif;cursor:pointer;width:100%}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,input:focus-visible,.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:grid;gap:6px;font-size:15px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+input[type=number]{font:16px Jost,sans-serif;min-height:46px;padding:0 12px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);font:500 14px Jost,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr);padding:12px}.view{top:0;background:#fbf7ef;padding-bottom:8px;z-index:3}.stage>img{max-height:42vh}.tip{display:none}}
+.btn{border-color:#137a80;color:#137a80}.btn:hover{background:#137a80;color:#fff}
+.btn.pri{background:#d4b06a;border-color:#c29a4c;color:#1d1b18}.btn.pri:hover{background:#c29a4c;color:#1d1b18}
+</style>
+</head>
+<body>
+<div class="studio">
+<div class="view"><div class="frame"><div class="stage" id="stage">
+<img id="room" alt="Fotka prostoru, do kterého zkoušíte obraz">
+<canvas id="art" aria-label="Vybraný obraz"></canvas>
+<div class="h" data-i="0"></div><div class="h" data-i="1"></div><div class="h" data-i="2"></div><div class="h" data-i="3"></div>
+<div class="drop" id="dropT">Pusťte fotku sem</div></div></div>
+<p class="tip" id="tipT">Obraz posunete tažením, čtverečky v rozích ho roztáhnete. Fotku můžete i přetáhnout přímo sem.</p></div>
+<aside class="side">
+<button class="btn pri" id="upBtn">Nahrát fotku svého pokoje</button>
+<input type="file" id="file" accept="image/*" hidden>
+<div><h4 id="nowH">Zkoušíte</h4><div class="now" id="now"></div></div>
+<label><span id="sizeT">Velikost na fotce</span><input type="range" id="size" min="5" max="90" value="28"></label>
+<label><span id="wallT">Jak široká je stěna na fotce (cm)? Obraz pak bude ve skutečné velikosti.</span><input type="number" id="wall" min="50" max="2000" step="10" placeholder="např. 350"></label>
+<div><h4 style="margin-bottom:8px" id="frH">Rám</h4><div class="seg" id="frames"><button data-f="none">Bez</button><button data-f="black">Černý</button><button data-f="wood">Dřevo</button><button data-f="white">Bílý</button></div></div>
+<label><span id="lightT">Světlo v místnosti</span><input type="range" id="light" min="60" max="120" value="96"></label>
+<div class="row"><button class="btn" id="rot">Otočit na ležato</button><button class="btn" id="clean">Skrýt úchyty</button></div>
+<p style="margin:0;font-size:14px;color:var(--mut)" id="privT">Fotka zůstává jen ve vašem prohlížeči.</p>
+</aside></div>
+<script>
+{
+const P=[
+{t:"Jedno srdce",d:'100 × 130 cm',w:100,h:130,tech:'akryl na plátně',src:'obrazy/obraz1.jpg'},
+{t:"Italský přístav",d:'100 × 180 cm',w:180,h:100,tech:'akryl na plátně',src:'obrazy/obraz2.jpg'},
+{t:"Modrá žena",d:'90 × 70 cm',w:70,h:90,tech:'akryl na plátně',src:'obrazy/obraz3.jpg'},
+{t:"Zlatá mysl",d:'80 × 80 cm',w:80,h:80,tech:'akryl na plátně',src:'obrazy/obraz4.jpg'},
+{t:"Anima a Animus",d:'100 × 130 cm',w:100,h:130,tech:'akryl na plátně',src:'obrazy/obraz5.jpg'},
+{t:"Západ slunce nad městem",d:'100 × 180 cm',w:180,h:100,tech:'akryl na plátně',src:'obrazy/obraz6.jpg'},
+{t:"Baletka",d:'80 × 100 cm',w:80,h:100,tech:'akryl na plátně',src:'obrazy/obraz7.jpg'},
+{t:"Podmořský svět",d:'120 × 100 cm',w:120,h:100,tech:'akryl na plátně',src:'obrazy/obraz8.jpg'},
+{t:"Vodopád času",d:'70 × 90 cm',w:70,h:90,tech:'akryl na plátně',src:'obrazy/obraz9.jpg'},
+{t:"Nekonečno",d:'80 × 80 cm',w:80,h:80,tech:'akryl na plátně',src:'obrazy/obraz10.jpg'},
+{t:"Jiskra",d:'70 × 50 cm',w:50,h:70,tech:'akryl na plátně',src:'obrazy/obraz11.jpg'},
+{t:"Ke světlým zítřkům",d:'60 × 60 cm',w:60,h:60,tech:'akryl na plátně',src:'obrazy/obraz12.jpg'},
+{t:"Andělské město",d:'120 × 100 cm',w:100,h:120,tech:'akryl na plátně',src:'obrazy/obraz13.jpg'},
+{t:"Poslední mohykán",d:'120 × 100 cm',w:120,h:100,tech:'akryl na plátně',src:'obrazy/obraz14.jpg'},
+{t:"Osamělost",d:'30 × 20 cm',w:20,h:30,tech:'akryl na plátně',src:'obrazy/obraz15.jpg'},
+{t:"Jsem tu",d:'80 × 80 cm',w:80,h:80,tech:'akryl na plátně',src:'obrazy/obraz16.jpg'},
+{t:"Vodopád",d:'70 × 90 cm',w:70,h:90,tech:'akryl na plátně',src:'obrazy/obraz17.jpg'},
+{t:"Květina",d:'100 × 130 cm',w:130,h:100,tech:'akryl na plátně',src:'obrazy/obraz18.jpg'},
+{t:"Bouře v duši",d:'90 × 70 cm',w:70,h:90,tech:'akryl na plátně',src:'obrazy/obraz19.jpg'},
+{t:"Slunečnice",d:'100 × 80 cm',w:80,h:100,tech:'akryl na plátně',src:'obrazy/obraz20.jpg'},
+{t:"Cesta ven",d:'60 × 40 cm',w:40,h:60,tech:'akryl na plátně',src:'obrazy/obraz21.jpg'},
+{t:"Motýlek",d:'100 × 80 cm',w:100,h:80,tech:'akryl na plátně',src:'obrazy/obraz22.jpg'},
+{t:"Dva",d:'30 × 20 cm',w:20,h:30,tech:'akryl na plátně',src:'obrazy/obraz23.jpg'},
+{t:"Houslistka",d:'50 × 70 cm',w:50,h:70,tech:'akryl na plátně',src:'obrazy/obraz24.jpg'},
+{t:"Barvy velkoměsta",d:'100 × 130 cm',w:130,h:100,tech:'akryl na plátně',src:'obrazy/obraz25.jpg'},
+{t:"Energie",d:'100 × 80 cm',w:80,h:100,tech:'akryl na plátně',src:'obrazy/obraz26.jpg'},
+{t:"Vzkříšení",d:'130 × 100 cm',w:100,h:130,tech:'akryl na plátně',src:'obrazy/obraz27.jpg'}
+];
+const LGT=/lang=en/.test(location.hash)?'en':'cs';const EN_=LGT==='en'?["One Heart", "Italian Harbour", "Blue Woman", "Golden Mind", "Anima and Animus", "Sunset over the City", "Ballerina", "Underwater World", "Waterfall of Time", "Infinity", "Spark", "Towards Brighter Tomorrows", "City of Angels", "The Last of the Mohicans", "Solitude", "I Am Here", "Waterfall", "Flower", "Storm in the Soul", "Sunflower", "The Way Out", "Little Butterfly", "Two", "The Violinist", "Colours of the City", "Energy", "Resurrection"]:null;
+const T=LGT==='en'?{rotL:'Turn to landscape',rotP:'Turn to portrait',showH:'Show handles',hideH:'Hide handles'}:{rotL:'Otočit na ležato',rotP:'Otočit na stojato',showH:'Ukázat úchyty',hideH:'Skrýt úchyty'};
+if(LGT==='en'){document.documentElement.lang='en';document.title='Try it in your home';const tx={sizeT:"Size in the photo",dropT:'Drop your photo here',tipT:'Drag the painting to move it; use the squares in the corners to resize it. You can also drag a photo straight in here.',upBtn:'Upload a photo of your room',nowH:'You are trying',wallT:'How wide is the wall in the photo (cm)? The painting will then be shown at its real size.',frH:'Frame',lightT:'Light in the room',rot:T.rotL,clean:T.hideH,privT:'Your photo stays in your browser only.'};for(const[k,v] of Object.entries(tx)){const e=document.getElementById(k);if(e)e.textContent=v}
+const fb={none:'None',black:'Black',wood:'Wood',white:'White'};document.querySelectorAll('#frames [data-f]').forEach(b=>b.textContent=fb[b.dataset.f]);const r=document.getElementById('room');if(r)r.alt='Photo of the space where you are trying the painting';const a=document.getElementById('art');if(a)a.setAttribute('aria-label','Selected painting');const w=document.getElementById('wall');if(w)w.placeholder='e.g. 350'}
+
+const imgs=[],thumbs=P.map(p=>p.src);
+const ready=Promise.all(P.map((p,i)=>new Promise(r=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);imgs[i]=c;r()};im.onerror=r;im.src=p.src})));
+
+function room(){const W=1600,H=1000,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+let g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#d9d4cb');g.addColorStop(.6,'#ebe7df');g.addColorStop(1,'#d6d0c5');x.fillStyle=g;x.fillRect(0,0,W,H);
+g=x.createRadialGradient(W*.85,H*.2,20,W*.85,H*.2,W*.7);g.addColorStop(0,'rgba(255,248,230,.55)');g.addColorStop(1,'rgba(255,248,230,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle='#b88a5c';x.fillRect(0,H*.78,W,H*.22);x.strokeStyle='rgba(80,50,25,.25)';for(let i=0;i<14;i++){x.beginPath();x.moveTo(i*130-200,H);x.lineTo(i*120,H*.78);x.stroke()}
+x.fillStyle='#f4f1ea';x.fillRect(0,H*.765,W,H*.02);
+x.fillStyle='rgba(0,0,0,.12)';x.beginPath();x.ellipse(W*.5,H*.82,W*.3,H*.025,0,0,7);x.fill();
+x.fillStyle='#55626b';x.beginPath();x.roundRect(W*.22,H*.55,W*.56,H*.17,24);x.fill();
+x.fillStyle='#4a565e';x.beginPath();x.roundRect(W*.2,H*.62,W*.6,H*.16,26);x.fill();
+x.fillStyle='#64727c';for(let i=0;i<3;i++){x.beginPath();x.roundRect(W*(.235+i*.18),H*.6,W*.17,H*.07,18);x.fill()}
+x.fillStyle='#2b2b2b';x.fillRect(W*.24,H*.78,10,H*.03);x.fillRect(W*.76-10,H*.78,10,H*.03);
+x.fillStyle='#c4a079';x.beginPath();x.roundRect(W*.86,H*.64,W*.07,H*.14,8);x.fill();
+x.fillStyle='#4f7a45';for(let i=0;i<9;i++){x.beginPath();x.ellipse(W*.895+(i-4)*14,H*(.52-Math.abs(i-4)*.01),18,70,(i-4)*.25,0,7);x.fill()}
+return cv.toDataURL('image/jpeg',.9)}
+
+const $=s=>document.querySelector(s),stage=$('#stage'),roomEl=$('#room'),art=$('#art'),hs=[...document.querySelectorAll('.h')];
+let cur=0,frame='none',Q=null,iw=1,ih=1,rot=false;
+const FR={none:0,black:3,wood:4,white:4};
+function drawArt(){const p=P[cur],im=imgs[cur],f=FR[frame],k=im.width/p.w,m=frame=='white'?5:0;
+const pad=Math.round((f+m)*k);art.width=im.width+pad*2;art.height=im.height+pad*2;const x=art.getContext('2d');
+if(frame=='black'){x.fillStyle='#141414';x.fillRect(0,0,art.width,art.height)}
+if(frame=='wood'){const g=x.createLinearGradient(0,0,art.width,art.height);g.addColorStop(0,'#a87a4c');g.addColorStop(1,'#7a5330');x.fillStyle=g;x.fillRect(0,0,art.width,art.height)}
+if(frame=='white'){x.fillStyle='#f7f6f2';x.fillRect(0,0,art.width,art.height);x.fillStyle='#fbfbf9';const q=Math.round(f*k);x.fillRect(q,q,art.width-q*2,art.height-q*2)}
+x.drawImage(im,pad,pad);if(f){x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.strokeRect(pad,pad,im.width,im.height)}
+if(rot){const t=document.createElement('canvas');t.width=art.height;t.height=art.width;const y=t.getContext('2d');y.translate(t.width,0);y.rotate(Math.PI/2);y.drawImage(art,0,0);art.width=t.width;art.height=t.height;art.getContext('2d').drawImage(t,0,0)}
+iw=art.width;ih=art.height}
+const cm=()=>{const f=FR[frame]+(frame=='white'?5:0);const r=[P[cur].w+2*f,P[cur].h+2*f];return rot?r.reverse():r};
+function rect(cx,cy,wf){const S=stage.getBoundingClientRect(),hf=wf*S.width*(ih/iw)/S.height;Q=[[cx-wf/2,cy-hf/2],[cx+wf/2,cy-hf/2],[cx+wf/2,cy+hf/2],[cx-wf/2,cy+hf/2]]}
+function center(){return [Q.reduce((a,p)=>a+p[0],0)/4,Q.reduce((a,p)=>a+p[1],0)/4]}
+function width(){return (Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1])+Math.hypot(Q[2][0]-Q[3][0],Q[2][1]-Q[3][1]))/2}
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];
+for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}
+const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+function render(){const S=stage.getBoundingClientRect(),W=S.width,H=S.height,src=[[0,0],[iw,0],[iw,ih],[0,ih]],dst=Q.map(p=>[p[0]*W,p[1]*H]);
+const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+const h=solve(A,b);if(h.some(v=>!isFinite(v)))return;
+art.style.width=iw+'px';art.style.height=ih+'px';
+art.style.transform=`matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`;
+hs.forEach((e,i)=>{e.style.left=dst[i][0]+'px';e.style.top=dst[i][1]+'px'});
+$('#size').value=Math.round(width()*100)}
+function realSize(){const w=+$('#wall').value;if(!w)return false;const[c]=[center()];rect(c[0],c[1],cm()[0]/w);return true}
+function select(i){cur=i;rot=false;$('#rot').textContent=T.rotL;drawArt();const c=Q?center():[.5,.3];if(!realSize())rect(c[0],c[1],Q?width():(iw>ih?.32:.2));render();
+const p=P[i];$('#now').innerHTML=`<img src="${thumbs[i]}" alt=""><div><b>${EN_?EN_[i]:p.t}</b><span>${p.d}, ${EN_?'acrylic on canvas':p.tech}</span></div>`;
+}
+function setFrame(f){frame=f;document.querySelectorAll('#frames button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==f));if(Q){const c=center(),w=width();drawArt();if(!realSize())rect(c[0],c[1],w);render()}}
+$('#frames').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFrame(b.dataset.f)});
+
+let drag=null;
+function pt(e){const S=stage.getBoundingClientRect();return [(e.clientX-S.left)/S.width,(e.clientY-S.top)/S.height]}
+hs.forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();h.setPointerCapture(e.pointerId);drag={k:+h.dataset.i,el:h}}));
+art.addEventListener('pointerdown',e=>{e.preventDefault();art.setPointerCapture(e.pointerId);drag={k:'m',el:art,p:pt(e),q:Q.map(a=>a.slice())}});
+addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e).map(v=>Math.max(-.2,Math.min(1.2,v)));
+if(drag.k=='m'){const dx=p[0]-drag.p[0],dy=p[1]-drag.p[1];Q=drag.q.map(a=>[a[0]+dx,a[1]+dy])}else{const S=stage.getBoundingClientRect(),k=drag.k,o=Q[(k+2)%4],a=ih/iw,sx=(k==1||k==2)?1:-1,sy=k>=2?1:-1;
+let w=Math.max(Math.abs(p[0]-o[0])*S.width,20),h=Math.max(Math.abs(p[1]-o[1])*S.height,20);const c=[o[0]+sx*w/S.width,o[1]+sy*h/S.height],x0=Math.min(o[0],c[0]),x1=Math.max(o[0],c[0]),y0=Math.min(o[1],c[1]),y1=Math.max(o[1],c[1]);
+Q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];$('#wall').value=''}render()});
+addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+
+$('#size').addEventListener('input',e=>{const c=center(),s=(+e.target.value/100)/width();Q=Q.map(a=>[c[0]+(a[0]-c[0])*s,c[1]+(a[1]-c[1])*s]);$('#wall').value='';render()});
+$('#wall').addEventListener('input',()=>{if(realSize())render()});
+$('#light').addEventListener('input',e=>art.style.filter=`brightness(${e.target.value/100}) drop-shadow(6px 10px 10px rgba(0,0,0,.35))`);
+$('#rot').addEventListener('click',e=>{const S=stage.getBoundingClientRect(),c=center(),hp=(Q[3][1]-Q[0][1])*S.height;rot=!rot;e.target.textContent=rot?T.rotP:T.rotL;drawArt();if(!realSize())rect(c[0],c[1],hp/S.width);render()});
+$('#clean').addEventListener('click',e=>{const on=stage.classList.toggle('clean');e.target.textContent=on?T.showH:T.hideH});
+function load(f){if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f);roomEl.onload=()=>{const c=center();rect(c[0],c[1],width());render()};roomEl.src=u}
+$('#upBtn').addEventListener('click',()=>$('#file').click());
+$('#file').addEventListener('change',e=>load(e.target.files[0]));
+['dragenter','dragover'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.add('over')}));
+['dragleave','drop'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.remove('over')}));
+stage.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+const ro=new ResizeObserver(()=>Q&&render());ro.observe(stage);
+const hIdx=()=>{const m=location.hash.match(/obraz-(\d+)/);return m?Math.max(0,Math.min(P.length-1,+m[1])):0};
+ready.then(()=>{roomEl.onload=()=>{setFrame('none');select(hIdx());roomEl.onload=null};roomEl.src=room()});
+addEventListener('hashchange',()=>{if(Q)select(hIdx())});
+}
+</script>
+</body>
+</html>
+
