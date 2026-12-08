@@ -92,7 +92,7 @@ dialog{border:0;padding:0}
 .x{min-height:46px;padding:0 18px;border:1px solid var(--ink);font-size:16px;font-weight:500}
 #zoom{width:100vw;height:100vh;max-width:none;max-height:none;background:#fbf7ef}
 #zw{position:absolute;inset:0 0 80px;display:grid;place-items:center;overflow:hidden;cursor:zoom-in}#zw.z{cursor:zoom-out}
-#zi{max-width:90vw;max-height:calc(100vh - 120px);transition:transform .5s ease}
+#zw{display:block!important;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#zw.z{cursor:grab}#zw:active{cursor:grabbing}#zi{position:absolute;left:0;top:0;max-width:none!important;max-height:none!important;transform-origin:0 0;will-change:transform;-webkit-user-drag:none;user-select:none;pointer-events:none}.zctl{display:flex;align-items:center;gap:8px}.zctl button.zb2{width:44px;height:44px;border:1px solid #c9bfae;background:#fffdf8;font:400 24px/1 Jost,sans-serif;color:#3d3830;cursor:pointer;border-radius:3px}.zh{font:400 13px Jost,sans-serif;color:#8a8174;margin-right:6px}@media(max-width:600px){.zh{display:none}#zoom .bar b{font-size:20px}}
 #zoom .bar{position:absolute;left:0;right:0;bottom:0;height:80px;display:flex;justify-content:space-between;align-items:center;padding:0 max(4vw,16px);border-top:1px solid var(--line)}
 #zoom .bar b{font:italic 500 26px "Cormorant Garamond",serif}
 #cert{max-width:min(760px,96vw);width:auto;max-height:96vh;background:#fffdf8;overflow:auto}
@@ -225,7 +225,7 @@ header.t b,.lng{background:rgba(251,248,243,.82);padding:4px 12px;border-radius:
 <div class="ctl"><button class="nb hm" id="home" aria-label="Na začátek" title="Na začátek"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg></button><button class="nb" id="prev" aria-label="Předchozí stránka">←</button><span class="cnt" id="cnt">Obálka</span><button class="nb" id="next" aria-label="Další stránka">→</button><button class="tb" id="toc">Obsah</button></div>
 
 <dialog id="try" aria-label="Vyzkoušet u sebe doma"><div class="bar"><b id="tryT">Vyzkoušet u sebe doma</b><button class="x" id="tryX">Zavřít a vrátit se do knihy</button></div><iframe id="tryF" title="Vyzkoušet obraz ve vašem pokoji"></iframe></dialog>
-<dialog id="zoom" aria-label="Detail plátna"><div id="zw"><img id="zi" alt=""></div><div class="bar"><b id="zt"></b><button class="x" id="zx">Zavřít</button></div></dialog>
+<dialog id="zoom" aria-label="Detail plátna"><div id="zw"><img id="zi" alt=""></div><div class="bar"><b id="zt"></b><span class="zctl"><span class="zh" id="zh">Přibližte kolečkem, dvojklikem nebo dvěma prsty</span><button class="zb2" id="zminus" aria-label="Oddálit">−</button><button class="zb2" id="zplus" aria-label="Přiblížit">+</button><button class="x" id="zx">Zavřít</button></span></div></dialog>
 <dialog id="cert" aria-label="Certifikát pravosti"><canvas id="cc" width="1240" height="1754"></canvas>
 <div class="dl"><p id="dlnote"></p><div class="b"><button class="pri" id="dlBtn">Stáhnout PDF</button><button id="dlX">Zavřít</button></div></div></dialog>
 
@@ -407,7 +407,7 @@ const fmtN=v=>{const d=String(v||'').replace(/[^0-9]/g,'');return d?Number(d).to
 const priceH=p=>{const v=ST[p.n];if(v==='prodano'||v==='nedostupne')return t('pr_'+v);const c=CE[p.n]||{};const k=fmtN(c.k),e=fmtN(c.e);const eAuto=!e&&c.k?fmtN(eur(c.k)):'',E=e||eAuto;const parts=LG==='en'?[E?'€'+E:'']:[k&&k+' Kč',E&&E+' €'];const pp=parts.filter(Boolean);return pp.length?pp.map((x,i)=>`<span class="pc${i?' p2':''}">${esc(x)}</span>`).join(''):(v==='kopie'?t('pr_kopie'):t('onReq'))};
 const admH0=p=>OWN?`<label class="adm"><span>Stav obrazu</span><select data-st="${p.n}">${Object.keys(STL).map(k=>`<option value="${k}"${(ST[p.n]||'')===k?' selected':''}>${STL[k]}</option>`).join('')}</select></label>`:'';
 let book=$('#book');
-const VER='8. 12. 20:43';
+const VER='8. 12. 21:22';
 const ch_odd=()=>Math.ceil(N/6)%2===1;
 function buildHTML(){
 let h=`<div class="page cover front" data-density="hard"><div class="in"><img class="por" src="obrazy/uvod.jpg" alt="${esc(t('por'))}" draggable="false"></div></div>`;
@@ -530,10 +530,20 @@ try{await navigator.clipboard.writeText(url);alertMsg(t('copied'))}catch(err){al
 function openTry(i){$('#tryT').textContent=t('try')+': '+TT(P[i]);const hsh='obraz-'+(P[i].n-1)+'&lang='+LG+(RZ[P[i].n]?'&r='+encodeURIComponent(RZ[P[i].n]):'');const u='vyzkouset.html#'+hsh;if(!tryF.getAttribute('src')||tryF.dataset.lg!==LG){tryF.dataset.lg=LG;tryF.setAttribute('src',u)}else tryF.contentWindow.location.hash=hsh;try{tryD.showModal()}catch(e){tryD.setAttribute('open','')}}
 $('#tryX').addEventListener('click',()=>tryD.close());
 const zd=$('#zoom'),zw=$('#zw'),zi=$('#zi');let zz=false;
-function openZoom(i){zi.src=P[i].s;zi.alt=TT(P[i]);$('#zt').textContent=TT(P[i]);zz=false;zi.style.transform='';zw.classList.remove('z');try{zd.showModal()}catch(e){zd.setAttribute('open','')}}
-function org(e){const r=zi.getBoundingClientRect();zi.style.transformOrigin=`${Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))}% ${Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))}%`}
-zw.addEventListener('click',e=>{zz=!zz;if(zz)org(e);zi.style.transform=zz?'scale(2.6)':'';zw.classList.toggle('z',zz)});zw.addEventListener('pointermove',e=>{if(zz)org(e)});
-$('#zx').addEventListener('click',()=>zd.close());zd.addEventListener('close',()=>{zz=false;zi.style.transform='';zw.classList.remove('z');window.scrollTo(0,0)});
+const Z={s:1,x:0,y:0,w:1,h:1,W:1,H:1};const ZP=new Map();let zpin=null,zdrag=null,ztap=0,ztx=0,zty=0,zmoved=false;
+function zfit(){const r=zw.getBoundingClientRect();Z.W=r.width;Z.H=r.height;const nw=zi.naturalWidth||1,nh=zi.naturalHeight||1;const k=Math.min((r.width-16)/nw,(r.height-16)/nh);Z.w=nw*k;Z.h=nh*k;zi.style.width=Z.w+'px';zi.style.height=Z.h+'px';Z.s=1;zapply(false)}
+function zapply(anim){const w=Z.w*Z.s,h=Z.h*Z.s;Z.x=w<=Z.W?(Z.W-w)/2:Math.min(0,Math.max(Z.W-w,Z.x));Z.y=h<=Z.H?(Z.H-h)/2:Math.min(0,Math.max(Z.H-h,Z.y));zi.style.transition=anim?'transform .3s ease':'none';zi.style.transform=`translate3d(${Z.x}px,${Z.y}px,0) scale(${Z.s})`;zw.classList.toggle('z',Z.s>1.01)}
+function zoomAt(px,py,ns,anim){ns=Math.max(1,Math.min(6,ns));Z.x=px-(px-Z.x)*ns/Z.s;Z.y=py-(py-Z.y)*ns/Z.s;Z.s=ns;zapply(anim)}
+const zrel=e=>{const r=zw.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function openZoom(i){zi.onload=zfit;zi.src=P[i].s;zi.alt=TT(P[i]);$('#zt').textContent=TT(P[i]);$('#zh').textContent=LG==='en'?'Zoom with the wheel, a double-click or two fingers':'Přibližte kolečkem, dvojklikem nebo dvěma prsty';try{zd.showModal()}catch(e){zd.setAttribute('open','')}requestAnimationFrame(()=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(zi.complete&&zi.naturalWidth)zfit()})}
+addEventListener('resize',()=>{if(zd.open)zfit()});
+zw.addEventListener('pointerdown',e=>{try{zw.setPointerCapture(e.pointerId)}catch(x){}ZP.set(e.pointerId,zrel(e));if(ZP.size===2){const[a,b]=[...ZP.values()];zpin={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,s:Z.s,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};zdrag=null}else if(ZP.size===1){zdrag={p:zrel(e)};zmoved=false;ztx=e.clientX;zty=e.clientY}});
+zw.addEventListener('pointermove',e=>{if(!ZP.has(e.pointerId))return;ZP.set(e.pointerId,zrel(e));if(zpin&&ZP.size>=2){const[a,b]=[...ZP.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];Z.x+=m[0]-zpin.m[0];Z.y+=m[1]-zpin.m[1];zpin.m=m;zoomAt(m[0],m[1],zpin.s*d/zpin.d,false);zmoved=true}else if(zdrag){const p=zrel(e);if(Math.abs(e.clientX-ztx)+Math.abs(e.clientY-zty)>6)zmoved=true;Z.x+=p[0]-zdrag.p[0];Z.y+=p[1]-zdrag.p[1];zdrag.p=p;zapply(false)}});
+function zup(e){if(!ZP.has(e.pointerId))return;const p=zrel(e);ZP.delete(e.pointerId);if(ZP.size<2)zpin=null;if(ZP.size===1){zdrag={p:[...ZP.values()][0]}}else if(ZP.size===0){zdrag=null;if(!zmoved&&e.type==='pointerup'){const now=Date.now();if(now-ztap<320){ztap=0;Z.s>1.05?(Z.s=1,zapply(true)):zoomAt(p[0],p[1],3,true)}else ztap=now}}}
+zw.addEventListener('pointerup',zup);zw.addEventListener('pointercancel',zup);
+zw.addEventListener('wheel',e=>{e.preventDefault();const p=zrel(e);zoomAt(p[0],p[1],Z.s*Math.exp(-e.deltaY*0.0022),false)},{passive:false});
+$('#zplus').addEventListener('click',()=>zoomAt(Z.W/2,Z.H/2,Z.s*1.6,true));$('#zminus').addEventListener('click',()=>zoomAt(Z.W/2,Z.H/2,Z.s/1.6,true));
+$('#zx').addEventListener('click',()=>zd.close());zd.addEventListener('close',()=>{ZP.clear();zpin=zdrag=null;Z.s=1;zi.style.transform='';zw.classList.remove('z');window.scrollTo(0,0)});
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-try]');if(t){e.stopPropagation();openTry(+t.dataset.try);return}const c=e.target.closest('[data-cert]');if(c){e.stopPropagation();openCert(+c.dataset.cert);return}
 const fb=e.target.closest('[data-fil]');if(fb&&!fb.disabled){e.stopPropagation();const v=fb.dataset.fil==='1';if(v!==FIL){FIL=v;rebuild(-1);if(pf){pf.turnToPage(TS);const u=()=>{if(pf){$('#cnt').textContent=cntT(TS);pos(TS)}};u();setTimeout(u,60);setTimeout(u,400)}}return}const g=e.target.closest('[data-go]');if(g&&pf){pf.flip(+g.dataset.go);return}const z=e.target.closest('[data-zoom]');if(z){openZoom(+z.dataset.zoom)}},true);
