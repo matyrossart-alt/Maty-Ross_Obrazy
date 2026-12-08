@@ -19,7 +19,7 @@ async function authed(req, env) {
   return ok;
 }
 function clean(d) {
-  const out = { s: {}, c: {} };
+  const out = { s: {}, c: {}, r: {} };
   const dg = x => String(x ?? '').replace(/[^0-9]/g, '').slice(0, 10);
   if (d && typeof d.s === 'object') for (const [k, v] of Object.entries(d.s))
     if (/^\d{1,3}$/.test(k) && OK_ST.has(v)) out.s[k] = v;
@@ -27,6 +27,10 @@ function clean(d) {
     if (!/^\d{1,3}$/.test(k) || !v || typeof v !== 'object') continue;
     const o = {}; if (dg(v.k)) o.k = dg(v.k); if (dg(v.e)) o.e = dg(v.e);
     if (o.k || o.e) out.c[k] = o;
+  }
+  if (d && typeof d.r === 'object') for (const [k, v] of Object.entries(d.r)) {
+    const c = String(v ?? '').replace(/[^0-9 ×x,.cm]/g, '').replace(/\s+/g, ' ').slice(0, 30).trim();
+    if (/^\d{1,3}$/.test(k) && c) out.r[k] = c;
   }
   return out;
 }

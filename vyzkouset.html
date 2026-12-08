@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vyzkoušet u sebe doma</title>
 <meta name="claude:search" content="Nástroj, který vloží obraz Maty Ross do fotky vašeho pokoje. Nahrajete fotku stěny, obraz posunete, roztáhnete, otočíte a vyberete rám.">
@@ -58,7 +59,7 @@ input[type=number]{font:16px Jost,sans-serif;min-height:46px;padding:0 12px;bord
 <input type="file" id="file" accept="image/*" hidden>
 <div><h4 id="nowH">Zkoušíte</h4><div class="now" id="now"></div></div>
 <label><span id="sizeT">Velikost na fotce</span><input type="range" id="size" min="5" max="90" value="28"></label>
-<label><span id="wallT">Jak široká je stěna na fotce (cm)? Obraz pak bude ve skutečné velikosti.</span><input type="number" id="wall" min="50" max="2000" step="10" placeholder="např. 350"></label>
+<span id="wallT" hidden></span><input type="hidden" id="wall">
 <div><h4 style="margin-bottom:8px" id="frH">Rám</h4><div class="seg" id="frames"><button data-f="none">Bez</button><button data-f="black">Černý</button><button data-f="wood">Dřevo</button><button data-f="white">Bílý</button></div></div>
 <label><span id="lightT">Světlo v místnosti</span><input type="range" id="light" min="60" max="120" value="96"></label>
 <div class="row"><button class="btn" id="rot">Otočit na ležato</button><button class="btn" id="clean">Skrýt úchyty</button></div>
@@ -122,9 +123,27 @@ const P=[
 {t:"Bezpodmínečná",d:'80 × 100 cm',w:80,h:100,tech:'akryl na plátně',src:'obrazy/obraz53.jpg'},
 {t:"Druhá strana",d:'60 × 90 cm',w:90,h:60,tech:'akryl na plátně',src:'obrazy/obraz54.jpg'},
 {t:"Volná",d:'180 × 100 cm',w:180,h:100,tech:'akryl na plátně',src:'obrazy/obraz55.jpg'},
-{t:"Portál",d:'40 × 60 cm',w:40,h:60,tech:'akryl na plátně',src:'obrazy/obraz56.jpg'}
+{t:"Portál",d:'40 × 60 cm',w:40,h:60,tech:'akryl na plátně',src:'obrazy/obraz56.jpg'},
+{t:"Souznění",d:'',w:100,h:53,tech:'akryl na plátně',src:'obrazy/obraz57.jpg'},
+{t:"Tátova láska",d:'',w:77,h:100,tech:'akryl na plátně',src:'obrazy/obraz58.jpg'},
+{t:"Znovuzrozená",d:'',w:100,h:64,tech:'akryl na plátně',src:'obrazy/obraz59.jpg'},
+{t:"Metrix",d:'',w:100,h:52,tech:'akryl na plátně',src:'obrazy/obraz60.jpg'},
+{t:"Dáma města",d:'',w:73,h:100,tech:'akryl na plátně',src:'obrazy/obraz61.jpg'},
+{t:"Zlaté město",d:'',w:100,h:83,tech:'akryl na plátně',src:'obrazy/obraz62.jpg'},
+{t:"Orchidej",d:'',w:99,h:100,tech:'akryl na plátně',src:'obrazy/obraz63.jpg'},
+{t:"Sestry",d:'',w:75,h:100,tech:'akryl na plátně',src:'obrazy/obraz64.jpg'},
+{t:"Na křídlech vážky",d:'',w:99,h:100,tech:'akryl na plátně',src:'obrazy/obraz65.jpg'},
+{t:"Zlatá dáma",d:'',w:100,h:94,tech:'akryl na plátně',src:'obrazy/obraz66.jpg'},
+{t:"Víra",d:'',w:69,h:100,tech:'akryl na plátně',src:'obrazy/obraz67.jpg'},
+{t:"Anděl vzkříšení",d:'',w:100,h:99,tech:'akryl na plátně',src:'obrazy/obraz68.jpg'},
+{t:"Nedokonalá",d:'',w:70,h:100,tech:'akryl na plátně',src:'obrazy/obraz69.jpg'},
+{t:"Tanečnice II.",d:'',w:100,h:100,tech:'akryl na plátně',src:'obrazy/obraz70.jpg'},
+{t:"Sen",d:'',w:88,h:100,tech:'akryl na plátně',src:'obrazy/obraz71.jpg'},
+{t:"Anděl pro Marušku",d:'',w:76,h:100,tech:'akryl na plátně',src:'obrazy/obraz72.jpg'},
+{t:"Naděje",d:'',w:68,h:100,tech:'akryl na plátně',src:'obrazy/obraz73.jpg'},
+{t:"Tanečnice",d:'',w:98,h:100,tech:'akryl na plátně',src:'obrazy/obraz74.jpg'}
 ];
-const LGT=/lang=en/.test(location.hash)?'en':'cs';const EN_=LGT==='en'?["One Heart", "Italian Harbour", "Blue Lady", "Golden Mind", "Anima and Animus", "Sunset over the Bridge", "Ballerina", "Underwater World", "Waterfall of Time", "Infinity", "Spark", "Towards Brighter Tomorrows", "City of Angels", "The Last of the Mohicans", "Solitude", "I Am Here", "Waterfall", "Flower", "Storm in the Soul", "Sunflower", "The Way Out", "Little Butterfly", "Two", "The Violinist", "Colours of the City", "Energy", "Resurrection", "Courage I", "Courage II", "Home", "Whirl of Hope", "Portal", "Somewhere Out There", "Lucid Dream", "Secret", "Poppy Girl", "Angel III", "Angel IV", "Guardian Angel", "Kindred Spirit", "I Am Here", "Love", "Butterfly", "Anima", "Animus", "Fairytale Town", "We Are II", "I Am", "Resurrection", "The Gardener", "Passion", "The Last Note", "Unconditional", "The Other Side", "Free", "Portal"]:null;
+const LGT=/lang=en/.test(location.hash)?'en':'cs';const EN_=LGT==='en'?["One Heart", "Italian Harbour", "Blue Lady", "Golden Mind", "Anima and Animus", "Sunset over the Bridge", "Ballerina", "Underwater World", "Waterfall of Time", "Infinity", "Spark", "Towards Brighter Tomorrows", "City of Angels", "The Last of the Mohicans", "Solitude", "I Am Here", "Waterfall", "Flower", "Storm in the Soul", "Sunflower", "The Way Out", "Little Butterfly", "Two", "The Violinist", "Colours of the City", "Energy", "Resurrection", "Courage I", "Courage II", "Home", "Whirl of Hope", "Portal", "Somewhere Out There", "Lucid Dream", "Secret", "Poppy Girl", "Angel III", "Angel IV", "Guardian Angel", "Kindred Spirit", "I Am Here", "Love", "Butterfly", "Anima", "Animus", "Fairytale Town", "We Are II", "I Am", "Resurrection", "The Gardener", "Passion", "The Last Note", "Unconditional", "The Other Side", "Free", "Portal", "Harmony", "Father's Love", "Reborn", "Metrix", "Lady of the City", "Golden City", "Orchid", "Sisters", "On Dragonfly Wings", "Golden Lady", "Faith", "Angel of Resurrection", "Imperfect", "Dancer II.", "Dream", "An Angel for Maruška", "Hope", "Dancer"]:null;
 const T=LGT==='en'?{rotL:'Turn to landscape',rotP:'Turn to portrait',showH:'Show handles',hideH:'Hide handles'}:{rotL:'Otočit na ležato',rotP:'Otočit na stojato',showH:'Ukázat úchyty',hideH:'Skrýt úchyty'};
 if(LGT==='en'){document.documentElement.lang='en';document.title='Try it in your home';const tx={sizeT:"Size in the photo",dropT:'Drop your photo here',tipT:'Drag the painting to move it; use the squares in the corners to resize it. You can also drag a photo straight in here.',upBtn:'Upload a photo of your room',nowH:'You are trying',wallT:'How wide is the wall in the photo (cm)? The painting will then be shown at its real size.',frH:'Frame',lightT:'Light in the room',rot:T.rotL,clean:T.hideH,privT:'Your photo stays in your browser only.'};for(const[k,v] of Object.entries(tx)){const e=document.getElementById(k);if(e)e.textContent=v}
 const fb={none:'None',black:'Black',wood:'Wood',white:'White'};document.querySelectorAll('#frames [data-f]').forEach(b=>b.textContent=fb[b.dataset.f]);const r=document.getElementById('room');if(r)r.alt='Photo of the space where you are trying the painting';const a=document.getElementById('art');if(a)a.setAttribute('aria-label','Selected painting');const w=document.getElementById('wall');if(w)w.placeholder='e.g. 350'}
@@ -200,9 +219,10 @@ $('#file').addEventListener('change',e=>load(e.target.files[0]));
 ['dragleave','drop'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.remove('over')}));
 stage.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
 const ro=new ResizeObserver(()=>Q&&render());ro.observe(stage);
+const hR=()=>{const m=location.hash.match(/[&#]r=([^&]*)/);if(!m)return;const i=hIdx(),p=P[i];let r='';try{r=decodeURIComponent(m[1])}catch(e){return}r=r.replace(/[^0-9 ×x,.cm]/g,'').slice(0,30).trim();if(!r)return;p.d=r;const nn=(r.match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(',','.'));if(nn.length>=2&&nn[0]>0&&nn[1]>0){const lo=Math.min(nn[0],nn[1]),hi=Math.max(nn[0],nn[1]);if(p.w>=p.h){p.w=hi;p.h=lo}else{p.w=lo;p.h=hi}}};
 const hIdx=()=>{const m=location.hash.match(/obraz-(\d+)/);return m?Math.max(0,Math.min(P.length-1,+m[1])):0};
-ready.then(()=>{roomEl.onload=()=>{setFrame('none');select(hIdx());roomEl.onload=null};roomEl.src=room()});
-addEventListener('hashchange',()=>{if(Q)select(hIdx())});
+hR();ready.then(()=>{roomEl.onload=()=>{setFrame('none');select(hIdx());roomEl.onload=null};roomEl.src=room()});
+addEventListener('hashchange',()=>{hR();if(Q)select(hIdx())});
 }
 </script>
 </body>
