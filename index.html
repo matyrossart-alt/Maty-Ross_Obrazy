@@ -327,7 +327,7 @@ let y=bottom+140;rows.forEach(r=>{x.textAlign='right';x.fillStyle='#8a7a62';x.fo
 x.textAlign='center';x.font='italic 500 30px "Cormorant Garamond"';x.fillStyle='#4a4138';
 [t('cL1'),t('cL2')].forEach((l,k)=>x.fillText(l,W/2,y+24+k*40));
 /* podpis vlevo dole */
-const sy=H-215;x.textAlign='center';x.fillStyle='#2a2622';if(SIG.complete&&SIG.naturalWidth){const sw=440,sh=sw*SIG.naturalHeight/SIG.naturalWidth;x.drawImage(SIG,360-sw/2,sy+14-sh,sw,sh)}else{x.font='400 80px "Great Vibes"';x.fillText('Maty Ross',360,sy-14)}
+const sy=H-215;x.textAlign='center';x.fillStyle='#2a2622';if(SIG.complete&&SIG.naturalWidth){const sw=420,sh=sw*SIG.naturalHeight/SIG.naturalWidth;x.drawImage(SIG,360-sw/2,sy+22-sh,sw,sh)}else{x.font='400 80px "Great Vibes"';x.fillText('Maty Ross',360,sy-14)}
 x.strokeStyle='#b8914a';x.lineWidth=1.5;x.beginPath();x.moveTo(190,sy+8);x.lineTo(530,sy+8);x.stroke();
 x.font='500 20px Jost';x.fillStyle='#8a7a62';x.fillText(t('cSign'),360,sy+40);
 x.font='500 20px Jost';x.fillText(t('cDate')+new Date().toLocaleDateString(t('loc')),360,sy+74);
@@ -375,7 +375,7 @@ const fmtN=v=>{const d=String(v||'').replace(/[^0-9]/g,'');return d?Number(d).to
 const priceH=p=>{const v=ST[p.n];if(v==='prodano'||v==='nedostupne')return t('pr_'+v);const c=CE[p.n]||{};const k=fmtN(c.k),e=fmtN(c.e);const eAuto=!e&&c.k?fmtN(eur(c.k)):'',E=e||eAuto;const parts=LG==='en'?[E?'€'+E:'']:[k&&k+' Kč',E&&E+' €'];const pp=parts.filter(Boolean);return pp.length?pp.map((x,i)=>`<span class="pc${i?' p2':''}">${esc(x)}</span>`).join(''):(v==='kopie'?t('pr_kopie'):t('onReq'))};
 const admH0=p=>OWN?`<label class="adm"><span>Stav obrazu</span><select data-st="${p.n}">${Object.keys(STL).map(k=>`<option value="${k}"${(ST[p.n]||'')===k?' selected':''}>${STL[k]}</option>`).join('')}</select></label>`:'';
 let book=$('#book');
-const VER='8. 12. 19:59';
+const VER='8. 12. 20:01';
 const ch_odd=()=>Math.ceil(N/6)%2===1;
 function buildHTML(){
 let h=`<div class="page cover front" data-density="hard"><div class="in"><img class="por" src="obrazy/uvod.jpg" alt="${esc(t('por'))}" draggable="false"></div></div>`;
