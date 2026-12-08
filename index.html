@@ -203,6 +203,7 @@ header.t b,.lng{background:rgba(251,248,243,.82);padding:4px 12px;border-radius:
 .ctl .nb.hm{display:inline-flex;align-items:center;justify-content:center}header.t b{cursor:pointer}
 .hm2{display:none}@media(max-width:700px){.ctl .nb.hm{display:none}.hm2{display:inline-flex;order:3;margin-left:6px;width:40px;height:40px;align-items:center;justify-content:center;border:1.5px solid var(--tyr);color:var(--tyr);border-radius:2px}.lng{order:2}header.t b{order:1}}
 .ver{display:block;margin-top:14px;font:500 11px Jost,sans-serif;color:#b3aa9b;letter-spacing:.04em}
+.bk{position:fixed;z-index:30;perspective:1700px;pointer-events:none}.bk .bkp{position:absolute!important;inset:0;display:block!important;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform;box-shadow:0 10px 30px -10px rgba(40,25,10,.45)}.bkg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(60,40,20,.35),rgba(255,255,255,0) 60%);pointer-events:none}.bks{position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,25,10,.18),rgba(40,25,10,0) 70%);opacity:0}
 </style>
 </head>
 <body>
@@ -344,7 +345,7 @@ const fmtN=v=>{const d=String(v||'').replace(/[^0-9]/g,'');return d?Number(d).to
 const priceH=p=>{const v=ST[p.n];if(v==='prodano'||v==='nedostupne')return t('pr_'+v);const c=CE[p.n]||{};const k=fmtN(c.k),e=fmtN(c.e);const eAuto=!e&&c.k?fmtN(eur(c.k)):'',E=e||eAuto;const parts=LG==='en'?[E?'€'+E:'']:[k&&k+' Kč',E&&E+' €'];const pp=parts.filter(Boolean);return pp.length?pp.map((x,i)=>`<span class="pc${i?' p2':''}">${esc(x)}</span>`).join(''):(v==='kopie'?t('pr_kopie'):t('onReq'))};
 const admH0=p=>OWN?`<label class="adm"><span>Stav obrazu</span><select data-st="${p.n}">${Object.keys(STL).map(k=>`<option value="${k}"${(ST[p.n]||'')===k?' selected':''}>${STL[k]}</option>`).join('')}</select></label>`:'';
 let book=$('#book');
-const VER='8. 12. 17:49';
+const VER='8. 12. 17:52';
 const ch_odd=()=>Math.ceil(N/6)%2===1;
 function buildHTML(){
 let h=`<div class="page cover front" data-density="hard"><div class="in"><img class="por" src="obrazy/uvod.jpg" alt="${esc(t('por'))}" draggable="false"></div></div>`;
@@ -365,27 +366,16 @@ const cntT=i=>{if(i===0)return t('cover');const last=pf?pf.getPageCount()-1:0;if
 let pf=null,portrait=false;
 function init(){if(!window.St){book.innerHTML='<p style="text-align:center;padding:40px">Knihu se nepodařilo načíst. Obnovte prosím stránku.</p>';return}
 pf=new St.PageFlip(book,{width:560,height:Math.round(560*PR),size:'stretch',minWidth:280,maxWidth:900,minHeight:380,maxHeight:1220,maxShadowOpacity:.45,showCover:true,mobileScrollSupport:false,flippingTime:900,usePortrait:true,clickEventForward:true,useMouseEvents:false});
-pf.loadFromHTML(document.querySelectorAll('#book .page'));
+PG=[...document.querySelectorAll('#book .page')];pf.loadFromHTML(document.querySelectorAll('#book .page'));
 pf.on('flip',e=>{$('#cnt').textContent=cntT(e.data);pos(e.data)});
 pf.on('changeState',e=>{if(e.data==='flipping'){book.style.transform='translateX(0)';document.body.classList.remove('closed')}else if(e.data==='read')pos(pf.getCurrentPageIndex())});
 /* Listování: táhnutí prstem/myší kdekoli (vlevo = další, vpravo = předchozí), klepnutí na obraz = zvětšení */
 if(!window.__ls){window.__ls=1;let sw=null,eatClick=false;
 const desk=$('.desk');
 window.addEventListener('click',e=>{if(window.__eat){e.stopImmediatePropagation();e.preventDefault();window.__eat=false}},true);
-let drag=null,lx=0,ly=0;const MP=(x,y)=>pf.getUI().getMousePos(x,y);
-addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('dialog,input,select,textarea'))return;sw={x:e.clientX,y:e.clientY};drag=null});
-addEventListener('pointermove',e=>{if(!sw||!pf)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
-  if(!drag){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2)return;if(pf.getState()==='flipping'){sw=null;return}
-    const fwd=dx<0,cur=pf.getCurrentPageIndex(),last=pf.getPageCount()-1;if((fwd&&cur>=last)||(!fwd&&cur<=0)){sw=null;return}if(portrait&&!fwd&&cur<=1)return;
-    const r=book.getBoundingClientRect(),y=Math.min(r.bottom-6,Math.max(r.top+6,sw.y));drag={ox:fwd?r.right-4:r.left+4,oy:y,fwd};
-    try{pf.startUserTouch(MP(drag.ox,drag.oy))}catch(err){drag=null;sw=null;return}}
-  lx=drag.ox+dx;ly=drag.oy+dy*.25;try{pf.userMove(MP(lx,ly),true)}catch(err){}});
-addEventListener('pointercancel',()=>{if(drag&&pf){try{pf.userStop(MP(lx,ly))}catch(err){}}sw=null;drag=null});
+addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('dialog,input,select,textarea'))return;sw={x:e.clientX,y:e.clientY}});
+addEventListener('pointercancel',()=>{sw=null});
 addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
-  if(drag&&pf){const d=drag;drag=null;eatClick=true;window.__eat=true;setTimeout(()=>{eatClick=false;window.__eat=false},350);
-    if(Math.abs(dx)>35){const r=book.getBoundingClientRect(),tx=d.fwd?r.left-r.width*.15:r.right+r.width*.15,ty=d.oy,x0=lx,y0=ly;let k=0;const n=6;
-      const step=()=>{k++;const q=k/n;try{pf.userMove(MP(x0+(tx-x0)*q,y0+(ty-y0)*q),true)}catch(err){}if(k<n)requestAnimationFrame(step);else{try{pf.userStop(MP(tx,ty))}catch(err){}}};requestAnimationFrame(step)}
-    else{try{pf.userStop(MP(lx,ly))}catch(err){}}return}
   if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2&&pf){eatClick=true;window.__eat=true;setTimeout(()=>{eatClick=false;window.__eat=false},350);dx<0?pf.flipNext():goBack()}});
 desk.addEventListener('click',e=>{if(eatClick){e.preventDefault();e.stopPropagation();eatClick=false;return}
   if(!pf||e.target.closest('button,a,img,[data-zoom],select,label,.adm'))return;
@@ -394,14 +384,20 @@ desk.addEventListener('click',e=>{if(eatClick){e.preventDefault();e.stopPropagat
 pf.on('changeOrientation',e=>{portrait=e.data==='portrait';pos(pf.getCurrentPageIndex())});
 portrait=pf.getOrientation&&pf.getOrientation()==='portrait';$('#cnt').textContent=cntT(0);pos(pf.getCurrentPageIndex())}
 function pos(i){if(!pf)return;const last=pf.getPageCount()-1;const land=pf.getOrientation&&pf.getOrientation()==='landscape';const pw=pf.getRender().getRect().pageWidth;document.body.classList.toggle('closed',!!land&&(i===0||i>=last));if(land)document.documentElement.style.setProperty('--side',Math.max(80,(innerWidth-pw)/2-30)+'px');book.style.transform=!land?'':i===0?`translateX(${-pw/2}px)`:i>=last?`translateX(${pw/2}px)`:'translateX(0)'}
-var PR=760/560;
+var PR=760/560;let PG=[];
 // Zpět jako v knize: na mobilu (jedna stránka) knihovna ukazuje návrat jen jako plochý list, proto stránku „přetočíme“ stejně jako prstem
-function goBack(){if(!pf)return;const cur=pf.getCurrentPageIndex();if(cur<=0)return;const st=pf.getState();if(st==='flipping'||st==='user_fold')return;
-if(!portrait||cur<=1){pf.flipPrev();return}
-const ui=pf.getUI(),M=(x,y)=>ui.getMousePos(x,y),r=book.getBoundingClientRect(),x0=r.left+3,y0=r.bottom-10,x1=r.right+r.width*.25,y1=r.top+r.height*.55;
-try{pf.startUserTouch(M(x0,y0))}catch(e){pf.flipPrev();return}
-let t0=null;const D=720;const step=ts=>{if(t0===null)t0=ts;const q=Math.min(1,(ts-t0)/D),k=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
-try{pf.userMove(M(x0+(x1-x0)*k,y0+(y1-y0)*k),true)}catch(e){}if(q<1)requestAnimationFrame(step);else{try{pf.userStop(M(x1,y1))}catch(e){}}};requestAnimationFrame(step)}
+let backBusy=false;
+function goBack(){if(!pf||backBusy)return;const cur=pf.getCurrentPageIndex();if(cur<=0)return;if(pf.getState()==='flipping')return;
+if(!portrait||cur<=1||!PG[cur]||!PG[cur-1]||!document.body.animate){pf.flipPrev();return}
+const r=PG[cur].getBoundingClientRect();if(!r.width){pf.flipPrev();return}
+backBusy=true;const ov=document.createElement('div');ov.className='bk';ov.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+const sh=document.createElement('div');sh.className='bks';const pg=PG[cur-1].cloneNode(true);pg.removeAttribute('style');pg.classList.add('bkp');
+const gl=document.createElement('div');gl.className='bkg';pg.appendChild(gl);ov.append(sh,pg);document.body.appendChild(ov);
+const D=620,ez='cubic-bezier(.3,.1,.25,1)';
+const a1=pg.animate([{transform:'rotateY(-92deg)'},{transform:'rotateY(0deg)'}],{duration:D,easing:ez,fill:'forwards'});
+gl.animate([{opacity:.55},{opacity:0}],{duration:D,easing:ez,fill:'forwards'});sh.animate([{opacity:0},{opacity:1,offset:.45},{opacity:0}],{duration:D,easing:'ease-out',fill:'forwards'});
+const done=()=>{try{pf.turnToPage(cur-1);$('#cnt').textContent=cntT(cur-1);pos(cur-1)}catch(e){}requestAnimationFrame(()=>{ov.remove();backBusy=false})};
+a1.onfinish=done;setTimeout(()=>{if(backBusy&&ov.isConnected)done()},D+400)}
 function fit(){const wide=innerWidth>700;const hd=$('header.t').offsetHeight,ct=wide?0:($('.ctl').offsetHeight||94);const vh=innerHeight-hd-ct-30;
 if(!wide&&!pf){const pw=innerWidth*.94;PR=Math.max(760/560,Math.min(vh/pw,1/0.58))}const ratio=PR;const pageW=Math.min(wide?(innerWidth*.96)/2:innerWidth*.94,vh/ratio);const W=Math.floor(wide?pageW*2:pageW);book.style.width=W+'px';book.style.maxWidth='100%';$('.desk').style.maxWidth=(W+24)+'px'}
 buildHTML();fit();init();
