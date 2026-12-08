@@ -31,6 +31,21 @@ function clean(d) {
   return out;
 }
 
+// Denní kurz EUR z ČNB, uložený v KV na 6 hodin
+async function kurz(env) {
+  try {
+    const old = env.STAV ? JSON.parse((await env.STAV.get('kurz')) || 'null') : null;
+    if (old && Date.now() - old.t < 6 * 3600e3) return old.r;
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 3000);
+    const r = await fetch('https://api.cnb.cz/cnbapi/exrates/daily?lang=EN', { signal: ac.signal }); clearTimeout(tm);
+    const j = await r.json();
+    const e = (j.rates || []).find(x => x.currencyCode === 'EUR');
+    const rate = e && +e.rate / (+e.amount || 1);
+    if (rate > 10 && rate < 60) { if (env.STAV) await env.STAV.put('kurz', JSON.stringify({ r: rate, t: Date.now() })); return rate; }
+    return old ? old.r : null;
+  } catch { return null; }
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
@@ -38,7 +53,10 @@ export default {
       if (req.method === 'GET') {
         let v = env.STAV ? await env.STAV.get('stav') : null;
         if (!v) v = await (await env.ASSETS.fetch(new URL('/stav.json', u))).text();
-        return J(v);
+        let d; try { d = JSON.parse(v); } catch { d = {}; }
+        const k = await kurz(env);
+        if (k) d.kurz = k;
+        return J(d);
       }
       if (req.method === 'PUT') {
         if (!env.STAV || !env.ADMIN_HESLO) return J({ chyba: 'sprava neni zapnuta' }, 503);
