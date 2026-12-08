@@ -365,14 +365,26 @@ function init(){if(!window.St){book.innerHTML='<p style="text-align:center;paddi
 pf=new St.PageFlip(book,{width:560,height:Math.round(560*PR),size:'stretch',minWidth:280,maxWidth:900,minHeight:380,maxHeight:1220,maxShadowOpacity:.45,showCover:true,mobileScrollSupport:false,flippingTime:900,usePortrait:true,clickEventForward:true,useMouseEvents:false});
 pf.loadFromHTML(document.querySelectorAll('#book .page'));
 pf.on('flip',e=>{$('#cnt').textContent=cntT(e.data);pos(e.data)});
-pf.on('changeState',e=>{if(e.data==='flipping'||e.data==='user_fold'){book.style.transform='translateX(0)';document.body.classList.remove('closed')}else if(e.data==='read')pos(pf.getCurrentPageIndex())});
+pf.on('changeState',e=>{if(e.data==='flipping'){book.style.transform='translateX(0)';document.body.classList.remove('closed')}else if(e.data==='read')pos(pf.getCurrentPageIndex())});
 /* Listování: táhnutí prstem/myší kdekoli (vlevo = další, vpravo = předchozí), klepnutí na obraz = zvětšení */
 if(!window.__ls){window.__ls=1;let sw=null,eatClick=false;
 const desk=$('.desk');
-addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('dialog,input,select,textarea'))return;sw={x:e.clientX,y:e.clientY}});
-addEventListener('pointercancel',()=>{sw=null});
+window.addEventListener('click',e=>{if(window.__eat){e.stopImmediatePropagation();e.preventDefault();window.__eat=false}},true);
+let drag=null,lx=0,ly=0;const MP=(x,y)=>pf.getUI().getMousePos(x,y);
+addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('dialog,input,select,textarea'))return;sw={x:e.clientX,y:e.clientY};drag=null});
+addEventListener('pointermove',e=>{if(!sw||!pf)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!drag){if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.2)return;if(pf.getState()==='flipping'){sw=null;return}
+    const fwd=dx<0,cur=pf.getCurrentPageIndex(),last=pf.getPageCount()-1;if((fwd&&cur>=last)||(!fwd&&cur<=0)){sw=null;return}if(portrait&&!fwd&&cur<=1)return;
+    const r=book.getBoundingClientRect(),y=Math.min(r.bottom-6,Math.max(r.top+6,sw.y));drag={ox:fwd?r.right-4:r.left+4,oy:y,fwd};
+    try{pf.startUserTouch(MP(drag.ox,drag.oy))}catch(err){drag=null;sw=null;return}}
+  lx=drag.ox+dx;ly=drag.oy+dy*.25;try{pf.userMove(MP(lx,ly),true)}catch(err){}});
+addEventListener('pointercancel',()=>{if(drag&&pf){try{pf.userStop(MP(lx,ly))}catch(err){}}sw=null;drag=null});
 addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
-  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2&&pf){eatClick=true;setTimeout(()=>eatClick=false,350);dx<0?pf.flipNext():pf.flipPrev()}});
+  if(drag&&pf){const d=drag;drag=null;eatClick=true;window.__eat=true;setTimeout(()=>{eatClick=false;window.__eat=false},350);
+    if(Math.abs(dx)>35){const r=book.getBoundingClientRect(),tx=d.fwd?r.left-r.width*.15:r.right+r.width*.15,ty=d.oy,x0=lx,y0=ly;let k=0;const n=6;
+      const step=()=>{k++;const q=k/n;try{pf.userMove(MP(x0+(tx-x0)*q,y0+(ty-y0)*q),true)}catch(err){}if(k<n)requestAnimationFrame(step);else{try{pf.userStop(MP(tx,ty))}catch(err){}}};requestAnimationFrame(step)}
+    else{try{pf.userStop(MP(lx,ly))}catch(err){}}return}
+  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.2&&pf){eatClick=true;window.__eat=true;setTimeout(()=>{eatClick=false;window.__eat=false},350);dx<0?pf.flipNext():pf.flipPrev()}});
 desk.addEventListener('click',e=>{if(eatClick){e.preventDefault();e.stopPropagation();eatClick=false;return}
   if(!pf||e.target.closest('button,a,img,[data-zoom],select,label,.adm'))return;
   const r=book.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
