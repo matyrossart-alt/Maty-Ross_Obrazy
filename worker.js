@@ -78,6 +78,26 @@ export default {
       if (!env.STAV || !env.ADMIN_HESLO) return J({ chyba: 'sprava neni zapnuta' }, 503);
       return (await authed(req, env)) ? J({ ok: true }) : J({ chyba: 'heslo' }, 401);
     }
+    const o = u.searchParams.get('o');
+    if (req.method === 'GET' && /^\d{1,3}$/.test(o || '') && (u.pathname === '/' || u.pathname === '/index.html')) {
+      const res = await env.ASSETS.fetch(new Request(new URL('/', u), req));
+      let m = null;
+      try { m = (await (await env.ASSETS.fetch(new URL('/sdilet/meta.json', u))).json())[o]; } catch {}
+      if (!m || !res.ok) return res;
+      const en = u.searchParams.get('lang') === 'en';
+      const t = (en ? m.en : m.t) + ' – Maty Ross';
+      const d = (m.d ? m.d + ' · ' : '') + (en ? m.se : m.sc);
+      const img = new URL('/sdilet/' + o + '.jpg', u).href;
+      const set = (sel, v) => ({ element(e) { e.setAttribute('content', v); } });
+      return new HTMLRewriter()
+        .on('meta[property="og:title"]', set(0, t))
+        .on('meta[property="og:description"]', set(0, d))
+        .on('meta[name="description"]', set(0, d))
+        .on('meta[property="og:image"]', set(0, img))
+        .on('meta[property="og:url"]', set(0, u.href))
+        .on('title', { element(e) { e.setInnerContent(t); } })
+        .transform(res);
+    }
     return env.ASSETS.fetch(req);
   }
 };

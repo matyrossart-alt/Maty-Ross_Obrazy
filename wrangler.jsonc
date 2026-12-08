@@ -2,6 +2,6 @@
   "name": "maty-ross-obrazy",
   "main": "worker.js",
   "compatibility_date": "2026-10-01",
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/", "/index.html"] },
   "kv_namespaces": [{ "binding": "STAV" }]
 }
